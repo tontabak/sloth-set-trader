@@ -301,6 +301,7 @@
       <button class="nav-btn" data-tab="vault"><span>💼 พอร์ตสะสม, คำนวณถัว &amp; DCA</span></button>
       <button class="nav-btn" data-tab="journal"><span>📒 Trade Journal &amp; สถิติ</span><span class="badge" id="nav-j-count">0</span></button>
       <button class="nav-btn" data-tab="playbook"><span>📚 คัมภีร์หุ้นไทย (Playbook)</span></button>
+      <button class="nav-btn" data-tab="manual"><span>📖 คู่มือใช้งานทุกระบบ (ละเอียด)</span><span class="badge ok">GUIDE</span></button>
     </div>
 
     <div>
@@ -392,6 +393,7 @@
           <span class="badge" id="top-price-badge">^SET.BK: --</span>
           <span class="badge" id="top-macro-badge">Macro: --</span>
           <span class="badge warn" id="auth-user-badge">👤 โหมดผู้มาเยือน (Guest)</span>
+          <button class="btn" onclick="goTab('manual')" style="padding:4px 10px; font-size:12.5px;">📖 คู่มือใช้งาน</button>
           <button class="btn" id="auth-login-btn" onclick="openAuthModal('login')" style="padding:4px 10px; font-size:12.5px;">🔑 เข้าสู่ระบบ</button>
           <button class="btn primary" id="auth-reg-btn" onclick="openAuthModal('register')" style="padding:4px 10px; font-size:12.5px;">📝 สมัครสมาชิก</button>
           <button class="btn" id="auth-logout-btn" onclick="logoutUser()" style="padding:4px 10px; font-size:12.5px; display:none;">🚪 ออกจากระบบ</button>
@@ -924,6 +926,162 @@
               </div>
               <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">💡 แนะนำให้ดาวน์โหลดไฟล์ <code>.json</code> เก็บไว้เป็นระยะ หากใช้งานบน Render แผนฟรี</div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: COMPREHENSIVE USER MANUAL (ALL SYSTEMS) -->
+      <section class="section" id="tab-manual">
+        <div class="card gold-edge">
+          <h3>
+            <span>📖 คู่มือการใช้งาน SLOTH SET Trader ทุกระบบ (ฉบับสมบูรณ์แบบละเอียด)</span>
+            <span class="row" style="gap:8px;">
+              <input id="manual-search" type="text" placeholder="🔍 ค้นหาฟีเจอร์ เช่น TP1, Board Lot, XD, Walk-Forward..." oninput="filterManual()" style="width:290px; padding:6px 12px; font-size:13.5px;" />
+            </span>
+          </h3>
+          <p class="desc">คู่มือแนะนำการใช้งานทุกเมนู ทุกตัวเลข และขั้นตอนปฏิบัติจริงตั้งแต่เปิดตลาดจนปิดตลาด สำหรับนักลงทุนและเทรดเดอร์หุ้นไทย (SET)</p>
+
+          <!-- สารบัญกดข้ามหมวด -->
+          <div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; border-radius:12px; background:#041014; border:1px solid var(--border-soft);">
+            <span style="font-size:13px; color:var(--gold-light); font-weight:700; align-self:center;">📑 สารบัญด่วน:</span>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch0')">บทที่ 0: เริ่มต้น &amp; แถบข้อมูลสด</button>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch1')">บทที่ 1: ภาพรวมตลาด &amp; 10 หุ้นเด่น</button>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch2')">บทที่ 2: กราฟ, MTF, Backtest &amp; Walk-Forward</button>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch3')">บทที่ 3: แผนเทรด, Risk, Board Lot &amp; Settrade</button>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch4')">บทที่ 4: Scorecard, AI, DCA &amp; Journal</button>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch5')">บทที่ 5: Routine ทำกำไร &amp; สมาชิก</button>
+          </div>
+
+          <div id="manual-chapters" style="display:flex; flex-direction:column; gap:16px;">
+
+            <!-- บทที่ 0 -->
+            <div class="card manual-sec" id="man-ch0" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">🚀 บทที่ 0: การเริ่มต้นใช้งาน, ระบบสมาชิก, แถบหุ้นที่เลือก &amp; Pop-up แจ้งเตือน</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <p><b>1. การเข้าสู่ระบบ / โหมดผู้มาเยือน (Guest):</b></p>
+                <ul>
+                  <li><b>สมัครสมาชิก (📝):</b> แนะนำสำหรับใช้งานจริง เพื่อแยกพอร์ตเดโม่, Watchlist ส่วนตัว, ตั้งค่าความเสี่ยง และ Trade Journal ออกจากผู้ใช้อื่น 100% หลังสมัครจะได้รับ <b>Recovery Code</b> ควรจดเก็บไว้ใช้ตั้งรหัสผ่านใหม่หากลืม</li>
+                  <li><b>ผู้มาเยือน (👤 Guest):</b> กดปุ่ม <i>"ทดลองใช้งานทันทีแบบผู้เยี่ยมชม"</i> เพื่อเข้าดูระบบได้ทันทีโดยไม่ต้องสมัคร</li>
+                  <li><b>Daily Command Briefing Pop-up:</b> ทันทีที่เข้าสู่ระบบหรือเข้าโหมด Guest ระบบจะเด้ง Pop-up สรุป <b>4 เรื่องสำคัญประจำวัน</b> (สถานะตลาด SET/ข่าวแรง, สิ่งที่ควรรู้วันนี้, สิ่งที่ควรทำทันที และข่าวด่วนหุ้นไทย) และจะปักหมุดอยู่ที่ด้านบนของหน้า Dashboard ตลอดวัน</li>
+                </ul>
+                <p><b>2. การเลือกหุ้นไทย &amp; เพิ่มหุ้นเอง:</b></p>
+                <ul>
+                  <li>เลือกจาก Dropdown ด้านบน ซึ่งจัดกลุ่มไว้แล้ว: <b>SET Index (<code>^SET.BK</code>)</b>, <b>SET50 (20 หุ้นใหญ่)</b>, <b>SET100 (12 หุ้นกลาง-ใหญ่)</b>, และ <b>อื่นๆ (ปันผลสูง / REIT / เติบโต)</b></li>
+                  <li>หากต้องการดูหุ้นตัวอื่นในตลาด SET/mai ให้พิมพ์ชื่อย่อในช่อง <b>"พิมพ์หุ้น เช่น PTTEP.BK"</b> แล้วกด <b>+ หุ้น</b> (พิมพ์แค่ <code>PTTEP</code> ระบบจะเติม <code>.BK</code> ให้อัตโนมัติ และบันทึกเก็บไว้ใน Watchlist ส่วนตัวถาวร)</li>
+                </ul>
+                <p><b>3. แถบ Selected Stock Live Telemetry (ใต้ Topbar):</b></p>
+                <ul>
+                  <li>แสดงค้างไว้ใน <b>ทุกหน้าเมนู</b> เพื่อบอกข้อมูลสำคัญของหุ้นที่เลือกแบบเรียลไทม์: <b>ราคาล่าสุด (฿)</b>, <b>% เปลี่ยนแปลง</b>, <b>Day High/Low</b>, <b>Tick Size</b> (ช่วงราคาตามเกณฑ์ตลาดหลักทรัพย์), <b>Floor / Ceiling (±30%)</b>, <b>กรอบราคา 52 สัปดาห์</b>, <b>Dividend Yield (%)</b>, <b>60D Beta เทียบ SET</b> และ <b>vs SET (ความแข็งแกร่งเทียบตลาด)</b></li>
+                </ul>
+                <p><b>4. แถบสถานะ 5 ขั้นตอน (Pipeline Bar):</b></p>
+                <ul>
+                  <li>แถบ 5 ช่องด้านบนหน้าเว็บคอยติดตามความพร้อมของแผนเทรดปัจจุบัน: <code>1. Entry</code> → <code>2. Exit Plan</code> → <code>3. Time Machine</code> → <code>4. Board Lot</code> → <code>5. Risk Check</code> (ต้องขึ้นสีเขียวครบก่อนส่งคำสั่งจริง)</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- บทที่ 1 -->
+            <div class="card manual-sec" id="man-ch1" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">📊 บทที่ 1: หมวดภาพรวมตลาด, สแกนหุ้น &amp; สรุป 10 หุ้นเด่น (เมนู 1.1 – 1.6)</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <p><b>1.1 ศูนย์บัญชาการ (Dashboard):</b></p>
+                <ul>
+                  <li><b>Live Command Briefing:</b> สรุปเหตุการณ์สำคัญ, ข่าวด่วน และสิ่งที่ควรทำทันที</li>
+                  <li><b>Hero Signal Banner:</b> แสดงคำแนะนำหลัก (<code>BUY / SELL / WAIT</code>), คะแนนความมั่นใจ, ราคา Entry / SL / TP ล่าสุดของหุ้นที่เลือก</li>
+                  <li><b>SET Market Regime Banner:</b> วิเคราะห์ดัชนี <code>^SET.BK</code> เทียบ <code>EMA20</code> และ <code>EMA50</code> แบ่งเป็น 3 โหมด: <b>🟢 BULLISH</b> (ใช้ขนาดไม้ 100%), <b>🟡 SIDEWAYS</b> (Selective Buy 75%), <b>🔴 BEARISH</b> (ลดขนาดไม้เหลือ 50% หรือถือเงินสด)</li>
+                  <li><b>Sector Rotation Board:</b> ดูว่าวันนี้เงินไหลเข้ากลุ่มอุตสาหกรรมใดเด่นสุด (เช่น อิเล็กทรอนิกส์, ธนาคาร, พลังงาน, การแพทย์) พร้อมชื่อหุ้นนำกลุ่ม</li>
+                  <li><b>Market Breadth &amp; Top 8 RS Leaders:</b> วัดสุขภาพตลาดจาก 39 หุ้นหลัก (จำนวนหุ้นบวก/ลบ, <code>A/D Ratio</code>, และ <code>% หุ้นที่ยืนเหนือ MA20</code>) พร้อมจัดอันดับ Top 8 หุ้นที่แกร่งกว่า SET (คลิกการ์ดเพื่อเปิดดูกราฟทันที)</li>
+                  <li><b>สแกนหุ้นแยกกลุ่ม (6 ปุ่ม):</b> สลับดูรายตัวแยกตาม <code>หุ้นเด่นรวม</code>, <code>SET50</code>, <code>SET100</code>, <code>ปันผล/อื่นๆ</code>, <code>พลังงาน/แบงก์</code>, <code>เทคฯ/การแพทย์</code></li>
+                </ul>
+                <p><b>1.2 🎯 สรุป 10 หุ้นเด่น (Crypto-Style Signal Cards — TP1 / TP2 / TP3 / SL):</b></p>
+                <ul>
+                  <li>สแกน 10 หุ้นใหญ่ SET50 พร้อมกันแบบเรียลไทม์ (<code>PTT, AOT, DELTA, KBANK, ADVANC, SCB, CPALL, BDMS, GULF, PTTEP</code>) เลือกไทม์เฟรมได้ (<code>5m / 15m / 1h / 1d</code>) และสลับมุมมองได้ทั้งแบบ <b>🎴 การ์ด (Crypto Style)</b> และ <b>📋 ตาราง</b></li>
+                  <li><b>การอ่านค่าในการ์ด:</b> ดูแถบ <b>ความมั่นใจ (%)</b>, <b>Entry</b>, <b>Stop Loss (SL)</b>, เป้าหมาย 3 ระดับที่ปัดตาม Tick Size จริงแล้ว: <b>TP 1 (1.0R)</b> เก็บสั้น/กันทุน, <b>TP 2 (2.0R)</b> เป้าหลัก, <b>TP 3 (3.0R)</b> รันเทรนด์ และจำนวน <b>Board Lot</b> ที่แนะนำ กดปุ่ม <b>⚡ ใช้แผนนี้</b> เพื่อส่งค่าไปตั้งแผนเทรดทันที</li>
+                </ul>
+                <p><b>1.3 🌐 ตลาด SET &amp; Macro:</b> แสดงสัญญาณฟันธง 4 มิติ, ตัวเลข Macro (<code>^SET.BK</code>, <code>USDTHB=X</code>, <code>^GSPC</code>, <code>CL=F</code>, <code>^TNX</code>), ตารางเวลาเปิด-ปิดตลาดหุ้นไทย (<code>รอบเช้า 10:00-12:30</code>, <code>พักเที่ยง 12:30-14:30</code>, <code>รอบบ่าย 14:30-16:30</code>) และปฏิทินข่าวเศรษฐกิจสหรัฐฯ/Fed ที่มีผลต่อ Fund Flow</p>
+                <p><b>1.4 💎 พื้นฐาน, XD &amp; Key Levels:</b> แสดงชื่อบริษัท, <b>60D Beta</b> (ค่า &gt; 1.0 เหวี่ยงแรงกว่าตลาด), <b>Dividend Yield 12 เดือน (%)</b>, แถบตำแหน่งราคาในกรอบ <b>52 สัปดาห์</b>, <b>ประวัติวันขึ้นเครื่องหมาย XD</b> และคาดการณ์เดือน XD ถัดไป, ตารางแนวรับ-ต้าน <b>Pivot Points (PDH/PDL/PWH/PWL/R1-R2/S1-S2 + เลขกลม ฿)</b> และ Volume Flow ของหุ้นนำตลาด</p>
+                <p><b>1.5 📰 ข่าวหุ้นไทย &amp; กนง.:</b> ดึงข่าวหุ้นไทย / SET Index / กนง. จาก Google News ไทย พร้อมวิเคราะห์ Sentiment (Bullish / Bearish / Mixed)</p>
+                <p><b>1.6 🌍 SET เทียบสินทรัพย์โลก:</b> เทียบผลตอบแทน 1 เดือน – 1 ปี ของ <code>^SET.BK</code>, <code>PTT.BK</code>, <code>DELTA.BK</code>, <code>^GSPC</code> และ <code>BTC-USD</code></p>
+              </div>
+            </div>
+
+            <!-- บทที่ 2 -->
+            <div class="card manual-sec" id="man-ch2" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">📈 บทที่ 2: หมวดกราฟ, จังหวะ &amp; ทดสอบสูตร (เมนู 2.1 – 2.5)</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <p><b>2.1 📈 กราฟสด &amp; อินดิเคเตอร์:</b></p>
+                <ul>
+                  <li><b>3 โหมดกราฟ:</b> (1) <b>กราฟ SLOTH</b> แสดงแท่งเทียน + กรอบเช้า/บ่าย + กล่อง R:R Box (TP เขียว / SL แดง), (2) <b>TradingView Pro</b> วาดเส้น Trendline/Fibo ครบชุด, (3) <b>Split-Screen จอคู่</b> เปิดหุ้นที่เลือกคู่กับ <code>SET:SET</code> พร้อมกัน</li>
+                  <li><b>Technical Gauge:</b> หน้าปัดเข็มวัดสัญญาณจาก TradingView ด้านล่างกราฟ</li>
+                  <li><b>คีย์ลัด:</b> กดเลข <code>1</code> (5m), <code>2</code> (15m), <code>3</code> (1h), <code>4</code> (4h), <code>R</code> (รีเฟรชกราฟ), <code>D</code> (Dashboard), <code>C</code> (หน้ากราฟ)</li>
+                </ul>
+                <p><b>2.2 🧭 สแกน 5 ไทม์เฟรม (MTF):</b> เช็ก <code>5m / 15m / 1h / 4h / 1d</code> พร้อมกัน จุดที่ได้เปรียบสุดคือ <b>Buy on Dip</b> (ภาพใหญ่ <code>1h/4h/1d</code> เขียว แต่ <code>5m/15m</code> ย่อพักตัวรอเด้ง)</p>
+                <p><b>2.3 ⏰ สถิติชั่วโมงตลาด SET (Edge Heatmap):</b> วิเคราะห์แท่งย้อนหลัง 3 เดือนว่าชั่วโมงไหน (เช่น 10:00 น. หรือ 14:30 น.) และวันไหนของสัปดาห์ที่หุ้นแกว่งแรงหรือปิดเขียวบ่อยที่สุด</p>
+                <p><b>2.4 🔗 ความสัมพันธ์ SET &amp; Macro (Correlation Matrix):</b> คำนวณค่า <code>r</code> (30 วัน / 90 วัน) ของหุ้นที่เลือกเทียบกับ <code>^SET.BK</code>, <code>USDTHB=X</code>, <code>^GSPC</code>, <code>CL=F</code>, <code>^TNX</code></p>
+                <p><b>2.5 🔬 Backtest, Walk-Forward &amp; Replay:</b></p>
+                <ul>
+                  <li><b>Bar Replay Simulator:</b> ฝึกกดซื้อ-ขายทีละแท่งบนกราฟย้อนหลังเพื่อฝึกวินัยและเก็บสถิติ Win Rate / R</li>
+                  <li><b>Strategy Backtester:</b> ทดสอบ 3 สูตรยอดฮิต (EMA Trend, VWAP+RSI, BB Squeeze) แบบ <b>Long-Only + หักค่าคอมฯ ไป-กลับ 0.34%</b> สำหรับหุ้นไทย</li>
+                  <li><b>🔬 Walk-Forward Validation (70/30):</b> แบ่งข้อมูลย้อนหลัง 70% เป็นช่วงฝึก (In-Sample) และ 30% เป็นช่วงทดสอบจริง (Out-of-Sample) เพื่อเช็กว่าสูตรไม่ได้เกิดจากการปรับแต่งให้เข้ากับอดีตเกินไป (Overfit)</li>
+                  <li><b>TradingView Webhook Bridge:</b> นำ Webhook URL ไปใส่ใน TradingView Alert เพื่อยิงสัญญาณเข้า LINE / Telegram อัตโนมัติ</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- บทที่ 3 -->
+            <div class="card manual-sec" id="man-ch3" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">🛡️ บทที่ 3: หมวดวางแผน, คุมเสี่ยง &amp; ส่งคำสั่ง (เมนู 3.1 – 3.4)</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <p><b>3.1 🎯 Entry / Exit &amp; Alerts:</b></p>
+                <ul>
+                  <li><b>Entry Timer:</b> จับจังหวะเบรกกรอบ <code>Morning Breakout (10:00-12:30)</code>, <code>Afternoon Breakout (14:30-16:30)</code>, <code>ORB (10:00-10:30)</code> หรือ <code>Level ฿</code> พร้อมปุ่ม <b>Auto-Watch</b> เตือนทุก 30 วิ</li>
+                  <li><b>Exit Planner:</b> คำนวณ SL / TP ที่ปัดตาม <b>SET Tick Size</b> จริง พร้อมแสดงราคา <b>Break-Even (รวมค่าคอมฯ ~0.34%)</b> และจุดขยับกันทุน <b>+1R Trailing Trigger</b></li>
+                  <li><b>Price Alerts &amp; LINE / Telegram / Discord + Briefing Bot:</b> ตั้งเตือนราคาถึงเป้า/ถึง SL และตั้งเวลาให้บอทส่งสรุปตลาดเช้า <code>09:30 น.</code> และหลังปิดตลาด <code>16:45 น.</code> เข้ามือถืออัตโนมัติ</li>
+                </ul>
+                <p><b>3.2 🛡️ Time Machine, Board Lot &amp; Settrade:</b></p>
+                <ul>
+                  <li><b>Time Machine 10,000 รอบ:</b> จำลอง Monte Carlo จากความผันผวนจริงของหุ้นย้อนหลัง 60 วัน เพื่อดูโอกาสถึง TP ก่อน SL (%) และค่าคาดหวัง (<code>Avg R</code>)</li>
+                  <li><b>SET Budget &amp; Board Lot Sizing:</b> ตั้งงบ (เช่น <code>฿100,000</code>) และระดับความเสี่ยง (<code>0.5% / 1.0% / 1.5% / 2.0%</code>) ระบบคำนวณจำนวนหุ้นเป็น <b>Board Lot (ทวีคูณของ 100 หุ้น)</b> หรือสัญญา <b>TFEX S50</b></li>
+                  <li><b>Risk Manager (6 กฎเหล็ก):</b> ตรวจ Stop Loss, Max Loss/ไม้, R:R ขั้นต่ำ, ขาดทุนสะสมต่อวัน, จำนวนไม้/วัน และเวลาตลาด — หากวางแผนช่วงเย็น/วันหยุด ให้ติ๊ก <b>🌙 โหมดวางแผนล่วงหน้า (Pre-Order 24 ชม.)</b></li>
+                  <li><b>1-Click Order Ticket &amp; Settrade Open API Connector:</b> กด Copy ใบสั่งซื้อไปคีย์ใน Settrade Streaming หรือกรอก App ID / Account No. เพื่อสร้างโค้ด Python SDK (<code>settrade_v2</code>) สำหรับโหมด Sandbox / Live</li>
+                </ul>
+                <p><b>3.3 🎲 จำลองปั้นพอร์ต (Compound Sim):</b> จำลองเส้นทางการเติบโตของพอร์ต 1,000 รอบ (เป็นบาท THB) เพื่อดูโอกาส Drawdown และ Losing Streak สูงสุด</p>
+                <p><b>3.4 🧪 ประเมินความเสี่ยง 8 ระดับ &amp; พอร์ตเดโม่:</b> ทำแบบทดสอบ 7 ข้อเพื่อจับคู่สไตล์เทรด + ทดลองซื้อขายหุ้นไทยด้วยเงินจำลอง <b>฿1,000,000</b> แบบ Board Lot 100 หุ้น พร้อมแถบเตือน <b>Sector Exposure Cap ≤ 40%</b></p>
+              </div>
+            </div>
+
+            <!-- บทที่ 4 -->
+            <div class="card manual-sec" id="man-ch4" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">⚡ บทที่ 4: หมวดตัดสินใจ, AI, คลังสะสมหุ้น &amp; บันทึกเทรด (เมนู 4.1 – 4.5)</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <p><b>4.1 ⚡ 1-Click Scorecard:</b> กดปุ่มเดียวสรุปคะแนนความพร้อม <code>0–100</code> จาก 8 มิติ (SET Regime + Macro + ข่าว + เทคนิค + Key Levels + Entry + Time Machine) แนะนำเข้าเทรดเมื่อคะแนน ≥ <code>65–75</code></p>
+                <p><b>4.2 🤖 AI โค้ชวิเคราะห์หุ้นไทย:</b> ถาม-ตอบวิเคราะห์หุ้นที่เลือกได้ทันที (โหมด Built-in Smart AI ใช้งานได้ฟรี หรือใส่ Gemini API Key ส่วนตัวในหน้าโปรไฟล์)</p>
+                <p><b>4.3 💼 พอร์ตสะสม, คำนวณถัว &amp; DCA:</b></p>
+                <ul>
+                  <li><b>SET Dividend &amp; Core Vault:</b> บันทึกหุ้นสะสมระยะยาวเพื่อติดตามต้นทุนและกำไรสดเป็นบาท</li>
+                  <li><b>เครื่องคิดเลข SET Tick Size, Ceiling/Floor &amp; ค่าคอมฯ:</b> ใส่ราคาและจำนวนหุ้นเพื่อดูช่วงราคา (Tick), Floor/Ceiling (±30%), ค่าคอมฯ รวม VAT 7% และราคาคุ้มทุน (Break-Even)</li>
+                  <li><b>เครื่องคิดเลขถัวเฉลี่ย / แก้พอร์ต:</b> คำนวณต้นทุนเฉลี่ยใหม่และจุดคุ้มทุนเมื่อซื้อถัวเพิ่มแบบ Board Lot</li>
+                  <li><b>SET DCA Backtest Simulator:</b> จำลองผลตอบแทนการออมหุ้นรายเดือนย้อนหลัง 1–5 ปี</li>
+                </ul>
+                <p><b>4.4 📒 Trade Journal &amp; สถิติ:</b> บันทึกทุกไม้ที่เทรดจริงแยกตาม Setup (<code>Morning Breakout</code>, <code>Buy on Dip EMA20</code>, <code>Swing Follow Trend</code>, <code>Dividend/XD</code>, <code>Earnings Play</code>) ดู Equity Curve, ให้ AI รีวิวจุดอ่อน-จุดแข็ง และกด Export ไฟล์ CSV (<code>sloth_set_journal.csv</code>)</p>
+                <p><b>4.5 📚 คัมภีร์หุ้นไทย (Playbook):</b> รวมสูตรตั้งค่าสำเร็จรูป 8 ระดับ กดปุ่มเดียวเพื่อนำไปตั้งค่ากราฟและ Risk Management ทันที</p>
+              </div>
+            </div>
+
+            <!-- บทที่ 5 -->
+            <div class="card manual-sec" id="man-ch5" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">⏱️ บทที่ 5: เวิร์กโฟลว์ประจำวัน (Routine ทำกำไรอย่างต่อเนื่อง) &amp; การสำรองข้อมูล</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <ul>
+                  <li><b>☀️ ก่อนเปิดตลาด (09:30 – 10:00 น.):</b> เปิดหน้า <b>Dashboard</b> เช็ก <b>SET Market Regime</b>, <b>Sector Rotation</b>, และข่าวด่วน จากนั้นเปิดหน้า <b>🎯 สรุป 10 หุ้นเด่น</b> คัดหุ้นที่ขึ้น <code>BUY</code> และความมั่นใจ ≥ 70%</li>
+                  <li><b>🌅 รอบเช้า (10:00 – 12:30 น.):</b> ดูกราฟ <code>5m / 15m</code> + เช็ก <b>MTF</b> และกด <b>⚡ 1-Click Scorecard</b> → กด <b>⚡ ใช้แผนนี้</b> เพื่อคำนวณ Board Lot &amp; ตรวจ Risk Check (<code>PASS</code>) ก่อนส่งคำสั่งใน Settrade Streaming</li>
+                  <li><b>🍜 พักเที่ยง (12:30 – 14:30 น.):</b> เช็ก <b>Market Breadth</b> และ <b>ประวัติ XD / Key Levels</b> เตรียมตั้ง Price Alerts สำหรับรอบบ่าย</li>
+                  <li><b>🌇 รอบบ่าย &amp; หลังปิดตลาด (14:30 – 17:00 น.):</b> ปิดทำกำไรตามเป้า <b>TP1 / TP2 / TP3</b> หรือขยับกันทุน +1R แล้วบันทึกผลการเทรดลง <b>📒 Trade Journal</b> ทุกวัน</li>
+                  <li><b>💾 สำรองข้อมูล (Backup / Restore):</b> สมาชิกสามารถเข้าหน้า <b>👤 โปรไฟล์สมาชิก</b> เพื่อดาวน์โหลดไฟล์ JSON สำรองพอร์ต/Journal หรือเปลี่ยนรหัสผ่านได้ตลอดเวลา</li>
+                </ul>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
@@ -4365,6 +4523,19 @@
       loadMarketBreadth();
       window._lastDashData = d;
       renderDailyCommandBriefing(d);
+    }
+
+    function scrollManual(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function filterManual() {
+      const q = (document.getElementById('manual-search')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.manual-sec').forEach(sec => {
+        if (!q) { sec.style.display = 'flex'; return; }
+        sec.style.display = sec.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
     }
 
     let _top10Rows = [];

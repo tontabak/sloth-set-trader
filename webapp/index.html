@@ -950,6 +950,7 @@
             <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch3')">บทที่ 3: แผนเทรด, Risk, Board Lot &amp; Settrade</button>
             <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch4')">บทที่ 4: Scorecard, AI, DCA &amp; Journal</button>
             <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch5')">บทที่ 5: Routine ทำกำไร &amp; สมาชิก</button>
+            <button class="btn" style="padding:5px 10px; font-size:12.5px;" onclick="scrollManual('man-ch6')">บทที่ 6: เว็บฝึกเทรด &amp; โบรคเกอร์</button>
           </div>
 
           <div id="manual-chapters" style="display:flex; flex-direction:column; gap:16px;">
@@ -1078,6 +1079,19 @@
                   <li><b>🍜 พักเที่ยง (12:30 – 14:30 น.):</b> เช็ก <b>Market Breadth</b> และ <b>ประวัติ XD / Key Levels</b> เตรียมตั้ง Price Alerts สำหรับรอบบ่าย</li>
                   <li><b>🌇 รอบบ่าย &amp; หลังปิดตลาด (14:30 – 17:00 น.):</b> ปิดทำกำไรตามเป้า <b>TP1 / TP2 / TP3</b> หรือขยับกันทุน +1R แล้วบันทึกผลการเทรดลง <b>📒 Trade Journal</b> ทุกวัน</li>
                   <li><b>💾 สำรองข้อมูล (Backup / Restore) &amp; Cloud DB ถาวร:</b> สมาชิกสามารถเข้าหน้า <b>👤 โปรไฟล์สมาชิก</b> เพื่อดาวน์โหลดไฟล์ JSON สำรองพอร์ต/Journal ได้ตลอดเวลา และหาก Deploy บน Render.com สามารถเชื่อมฐานข้อมูลฟรี (<b>Neon PostgreSQL</b> / <b>Supabase</b>) โดยใส่ <code>DATABASE_URL</code> (หรือ <code>SUPABASE_URL</code> + <code>SUPABASE_KEY</code>) ใน Environment ของ Render เพื่อเก็บ User/พอร์ต/Journal บน Cloud ตลอดไป</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- บทที่ 6 -->
+            <div class="card manual-sec" id="man-ch6" style="background:#041014; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin:0; color:var(--gold-light); font-size:16.5px;">🌐 บทที่ 6: เว็บฝึกเทรดจำลอง (Paper Trading) &amp; โบรคเกอร์หุ้นไทย (ก.ล.ต.)</h4>
+              <div style="font-size:14px; color:#e2e8f0; line-height:1.75;">
+                <ul>
+                  <li><b><a href="https://click2win.settrade.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);">Settrade Click2Win ↗</a>:</b> ระบบจำลองเทรดทางการของตลาดหลักทรัพย์ฯ (SET) ให้เงินจำลอง 5,000,000 บาท ใช้ราคา Bid/Offer จริง เหมือนแอป Settrade Streaming 100%</li>
+                  <li><b><a href="https://www.tradingview.com/markets/stocks-thailand/" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">TradingView หุ้นไทย ↗</a>:</b> ดูกราฟ <code>SET:PTT</code>, <code>SET:DELTA</code> ตีเส้นและฝึก Paper Trading บนกราฟ</li>
+                  <li><b><a href="https://www.settrade.com" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">Settrade.com ↗</a>:</b> เช็กงบการเงิน, P/E, P/BV, ข่าวแจ้งตลาด (SET News) และยอดซื้อขายนักลงทุน 4 กลุ่ม</li>
+                  <li><b>โบรคเกอร์หุ้นไทย (ก.ล.ต.):</b> <a href="https://www.fnsyrus.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);">Finansia HERO ↗</a> (สแกนไว), <a href="https://www.liberator.co.th" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);">Liberator ↗</a> (ค่าคอมประหยัด), <a href="https://www.bualuang.co.th" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);">บัวหลวง (BLS) ↗</a>, <a href="https://www.kasikornsecurities.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);">กสิกรไทย (KS) ↗</a>, <a href="https://www.innovestx.co.th" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);">InnovestX ↗</a> (แนะนำเปิดบัญชี <b>Cash Balance</b> หลังฝึกเดโม่ครบ 2–4 สัปดาห์)</li>
                 </ul>
               </div>
             </div>
@@ -1862,11 +1876,86 @@
             <summary>📖 วิธีใช้งานแบบประเมินความเสี่ยง 8 ระดับ &amp; พอร์ตเดโม่หุ้นไทยทุกรูปแบบ</summary>
             <div class="guide-body">
               <ul>
-                <li><b>Step 1 — ทำ Suitability Test:</b> ตอบคำถาม 7 ข้อตามความจริง ระบบจะคำนวณคะแนนและจับคู่ให้ตรงกับ <b>8 สไตล์เทรดหุ้นไทย</b> (ตั้งแต่ระดับ 1 ออมหุ้น DCA DCA ไปจนถึงระดับ 8 Ultra-Scalping) และกดปุ่มตั้งค่าระบบได้ทันที</li>
-                <li><b>Step 2 — ฝึกจริงในพอร์ตเดโม่ 5 รูปแบบ:</b> ทดลองแบ่งเงินจำลอง <code>$10,000 USD + ฿350,000 THB</code> ลงทุนหุ้นไทยทั้งแบบ <b>หุ้นไทย SET (Lot)</b>, <b>Gold Futures</b>, <b>GLD ETF</b>, <b>หุ้นไทยแท่ง 96.5% (บาททอง)</b> และ <b>กองทุนรวมหุ้นไทยไทย</b> ด้วยราคาตลาดสดจริงโดยไม่เสียเงินจริง!</li>
+                <li><b>Step 1 — ทำ Suitability Test:</b> ตอบคำถาม 7 ข้อตามความจริง ระบบจะคำนวณคะแนนและจับคู่ให้ตรงกับ <b>8 สไตล์เทรดหุ้นไทย</b> (ตั้งแต่ระดับ 1 ออมหุ้น SET DCA ไปจนถึงระดับ 8 Ultra-Scalping &amp; TFEX S50) และกดปุ่มตั้งค่าระบบได้ทันที</li>
+                <li><b>Step 2 — ฝึกจริงในพอร์ตเดโม่เงินบาท (฿1,000,000):</b> ทดลองซื้อ-ขายหุ้นไทยแบบ <b>Board Lot (ทวีคูณ 100 หุ้น)</b> และ <b>TFEX SET50 Futures</b> ด้วยราคาตลาดสดจริงพร้อมระบบเตือน Sector Exposure Cap ≤ 40% โดยไม่เสียเงินจริง!</li>
               </ul>
             </div>
           </details>
+        </div>
+
+        <div class="card gold-edge">
+          <h3>
+            <span>🌐 เว็บแนะนำสำหรับฝึกเทรดจำลอง (Paper Trading) &amp; เปิดพอร์ตหุ้นไทยจริง (ก.ล.ต.)</span>
+            <span class="badge ok">แหล่งรวมลิงก์ทางการ</span>
+          </h3>
+          <p class="desc">แนะนำฝึกในพอร์ตจำลองอย่างน้อย <b>2–4 สัปดาห์</b> จนสถิติใน Trade Journal เป็นบวกสม่ำเสมอ แล้วจึงเปิดบัญชีจริงประเภท <b>Cash Balance</b> (วางเงินสด 100% เพื่อคุมความเสี่ยง)</p>
+
+          <div style="font-weight:700; color:var(--gold-light); font-size:14.5px; margin-top:4px;">🎮 1. เว็บฝึกเทรดจำลองฟรี (Paper Trading)</div>
+          <div class="grid-3" style="gap:12px;">
+            <div style="padding:13px 14px; border-radius:12px; background:#041014; border:1px solid rgba(16,185,129,0.35); display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <b style="color:#ecfdf5;">Settrade Click2Win</b>
+                  <span class="badge ok">แนะนำที่สุด</span>
+                </div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:5px; line-height:1.55;">ระบบจำลองเทรดทางการของตลาดหลักทรัพย์ฯ (SET) ได้เงินจำลอง <b>5,000,000 บาท</b> ใช้ราคา Bid/Offer จริง และหน้าตาเหมือนแอป Settrade Streaming 100%</div>
+              </div>
+              <a href="https://click2win.settrade.com" target="_blank" rel="noopener noreferrer" class="btn primary" style="justify-content:center; text-decoration:none; font-size:13px;">🔗 เปิด Settrade Click2Win ↗</a>
+            </div>
+
+            <div style="padding:13px 14px; border-radius:12px; background:#041014; border:1px solid var(--border-soft); display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <b style="color:#ecfdf5;">TradingView (SET)</b>
+                  <span class="badge">กราฟ + Paper</span>
+                </div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:5px; line-height:1.55;">เว็บดูกราฟระดับโลก ดูหุ้นไทย (<code>SET:PTT</code>, <code>SET:DELTA</code>) ตีเส้น Trendline/Fibo และกดฝึก Paper Trading บนกราฟได้ทันที</div>
+              </div>
+              <a href="https://www.tradingview.com/markets/stocks-thailand/" target="_blank" rel="noopener noreferrer" class="btn cyan" style="justify-content:center; text-decoration:none; font-size:13px;">🔗 เปิด TradingView หุ้นไทย ↗</a>
+            </div>
+
+            <div style="padding:13px 14px; border-radius:12px; background:#041014; border:1px solid var(--border-soft); display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <b style="color:#ecfdf5;">Settrade (ข้อมูล SET ทางการ)</b>
+                  <span class="badge">ข้อมูลพื้นฐาน</span>
+                </div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:5px; line-height:1.55;">เว็บไซต์ทางการสำหรับเช็กงบการเงิน, ค่า P/E, P/BV, ข่าวแจ้งตลาดหลักทรัพย์ (SET News), ปฏิทิน XD/XR และยอดซื้อขายนักลงทุน 4 กลุ่ม</div>
+              </div>
+              <a href="https://www.settrade.com" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center; text-decoration:none; font-size:13px;">🔗 เปิด Settrade.com ↗</a>
+            </div>
+          </div>
+
+          <div style="font-weight:700; color:#38bdf8; font-size:14.5px; margin-top:8px;">🏦 2. โบรคเกอร์หุ้นไทยยอดนิยม (อยู่ภายใต้ ก.ล.ต. • รองรับ Settrade Streaming)</div>
+          <div class="grid-3" style="gap:12px;">
+            <div style="padding:12px 14px; border-radius:12px; background:#041014; border:1px solid var(--border-soft); display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><b style="color:#ecfdf5;">Finansia HERO</b><span class="badge ok">สแกนไว</span></div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:5px; line-height:1.5;">เด่นเรื่องเครื่องมือสแกนหุ้นเรียลไทม์ แอปส่งคำสั่งไว และรองรับ Settrade Streaming เหมาะกับสาย Day Trade / Swing</div>
+              </div>
+              <a href="https://www.fnsyrus.com" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center; text-decoration:none; font-size:13px;">🔗 ไปที่ Finansia ↗</a>
+            </div>
+
+            <div style="padding:12px 14px; border-radius:12px; background:#041014; border:1px solid var(--border-soft); display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><b style="color:#ecfdf5;">Liberator</b><span class="badge ok">ค่าคอมประหยัด</span></div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:5px; line-height:1.5;">เด่นเรื่องค่าคอมมิชชั่นประหยัด/แพ็กเกจรายเดือน เหมาะกับผู้เริ่มต้นและคนที่เทรดบ่อย</div>
+              </div>
+              <a href="https://www.liberator.co.th" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center; text-decoration:none; font-size:13px;">🔗 ไปที่ Liberator ↗</a>
+            </div>
+
+            <div style="padding:12px 14px; border-radius:12px; background:#041014; border:1px solid var(--border-soft); display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><b style="color:#ecfdf5;">บัวหลวง (BLS) / กสิกร (KS) / InnovestX</b><span class="badge">ธนาคารหลัก</span></div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:5px; line-height:1.5;">โบรคเกอร์ในเครือธนาคารใหญ่ มั่นคง มีบทวิเคราะห์พื้นฐานครบ และรองรับทั้ง Settrade Streaming + Settrade Open API</div>
+              </div>
+              <div class="row" style="gap:6px;">
+                <a href="https://www.bualuang.co.th" target="_blank" rel="noopener noreferrer" class="btn" style="flex:1; justify-content:center; text-decoration:none; font-size:12px; padding:6px 8px;">BLS ↗</a>
+                <a href="https://www.kasikornsecurities.com" target="_blank" rel="noopener noreferrer" class="btn" style="flex:1; justify-content:center; text-decoration:none; font-size:12px; padding:6px 8px;">KS ↗</a>
+                <a href="https://www.innovestx.co.th" target="_blank" rel="noopener noreferrer" class="btn" style="flex:1; justify-content:center; text-decoration:none; font-size:12px; padding:6px 8px;">InnovestX ↗</a>
+              </div>
+            </div>
+          </div>
         </div>
 
       </section>

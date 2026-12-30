@@ -161,23 +161,14 @@
       .pipe-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)) }
       header.topbar { position:static }
     }
-    @media(max-width:600px) {
+    @media(max-width:640px) {
       :root { --gutter:12px }
       .card { padding:14px }
       .card h3 { font-size:16px }
       .content,.section { gap:12px }
       .topbar-left { grid-template-columns:minmax(0,1fr); gap:5px }
-      .ticker-bar:first-child { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px }
-      #mobile-menu-btn { grid-area:1/2 }
-      #global-symbol { grid-area:1/1 }
-      #global-symbol,#custom-symbol-input { width:100%!important; max-width:100%!important }
-      #live-interval { grid-column:1/-1 }
-      #top-world-clock { flex-wrap:nowrap; overflow-x:auto; gap:16px }
-      #top-world-clock > div { flex:none; flex-wrap:nowrap }
-      #top-world-clock > div:last-child { order:-1 }
-      .ticker-bar:last-child { flex-wrap:nowrap; overflow-x:auto; padding:3px 0; white-space:nowrap }
-      .ticker-bar:last-child > * { flex:none }
-      .pipe-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .grid-cards,.grid-2,.grid-3,.grid-4,.grid-5 { grid-template-columns:1fr!important }
+      .kpi-grid,.pipe-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important }
       .pipe-step:last-child { grid-column:1/-1 }
       .kpi-grid { --tile:145px; gap:8px }
       .kpi { padding:12px }
@@ -196,20 +187,67 @@
     .news-item a:hover { color: var(--gold-light); }
     .news-meta { font-size: 12.5px; color: var(--muted); }
 
-    #mobile-menu-btn { display: none; }
+    #mobile-menu-btn,#mobile-tools,#menu-shade { display:none }
+    .table-wrap,.chart-box {
+      min-width:0; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    }
     @media (max-width: 900px) {
-      body { grid-template-columns: 1fr; }
+      body { grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere }
       #mobile-menu-btn { display: inline-flex; }
       aside {
-        position: fixed; left: -310px; top: 0; bottom: 0; width: 290px; z-index: 600;
-        transition: left .22s ease; box-shadow: 12px 0 36px rgba(0,0,0,0.72);
+        position:fixed; inset:0 auto 0 0; width:min(320px,85vw); z-index:600;
+        transform:translateX(-100%); visibility:hidden; transition:transform .2s,visibility .2s;
+        padding-bottom:calc(20px + env(safe-area-inset-bottom));
       }
-      aside.open { left: 0; }
+      aside.open { transform:none; visibility:visible }
+      aside.open + #menu-shade {
+        display:block; position:fixed; inset:0; z-index:599; background:#010711ba; border:0;
+      }
+      body:has(aside.open) { overflow:hidden }
+      .nav-group-title { padding:18px 10px 6px; color:var(--gold-light); font-size:13px }
+      .nav-btn,.btn,select,input:not([type=checkbox],[type=radio],[type=range]) { min-height:44px }
+      .topbar-left { grid-template-columns:minmax(0,1fr) }
+      .topbar *, :is(.grid-cards,.grid-2,.grid-3,.grid-4,.grid-5,.kpi-grid,.pipe-grid) > *,
+      :is(.content,.section,.card,#selected-stock-bar) > * { min-width:0; max-width:100% }
+      .badge,.btn { white-space:normal; max-width:100% }
+      .card h3 { flex-wrap:wrap }
+      #top-world-clock { gap:4px 12px; text-align:left!important }
+      #auth-modal,#briefing-modal { padding:10px!important; grid-template-columns:minmax(0,1fr) }
+      #auth-modal > .card,#briefing-modal > div {
+        max-height:calc(100dvh - 20px)!important; padding:14px!important;
+        overflow:auto; overscroll-behavior:contain;
+      }
+      :is(#auth-modal,#briefing-modal) > div > * { flex:none; min-width:0 }
+      :is(#auth-modal,#briefing-modal) > div > div:first-child { flex-wrap:wrap; gap:8px }
+    }
+    @media (max-width:768px) {
+      header.topbar { position:relative; gap:5px; padding:8px var(--gutter) }
+      .ticker-bar { gap:5px }
+      .ticker-bar:first-child { display:grid; grid-template-columns:auto minmax(0,1fr) auto }
+      #global-symbol { width:100%; max-width:100%!important }
+      #mobile-tools { display:inline-flex }
+      #mobile-tools[aria-expanded=false] ~ * { display:none }
+      #custom-symbol-input,#global-interval { grid-column:span 2; width:100%!important }
+      #live-interval { grid-column:1/-1 }
+      .ticker-bar:last-child .btn { flex:1 0 auto; padding:5px!important }
+      #auth-user-badge { flex:1 0 50%; justify-content:center }
+      #auth-login-btn,#auth-reg-btn { flex-basis:45% }
+      .topbar .badge { padding:2px 5px }
+      #top-world-clock > div:last-child { display:none!important }
+      .topbar:has(#mobile-tools[aria-expanded=true]) #top-world-clock > div:last-child { display:flex!important }
+      #selected-stock-bar,#selected-stock-bar > div { gap:6px!important }
+      #selected-stock-bar { padding:9px var(--gutter)!important }
+      .field { min-width:0!important; max-width:100% }
+      .row > .field { flex:1 1 145px }
+      input,select,textarea { font-size:16px }
+      #auth-modal > .card > div:nth-child(2) { grid-template-columns:minmax(0,1fr)!important }
+      #auth-modal > .card > div:nth-child(2) > div { min-width:0 }
+      #auth-modal > .card > div:nth-child(2) > div:last-child { order:-1 }
     }
   </style>
 </head>
 <body>
-  <aside>
+  <aside id="main-menu">
     <div class="brand">
       <div class="brand-icon" style="font-size:22px;">🦥</div>
       <div>
@@ -264,12 +302,13 @@
     </div>
 
   </aside>
+  <button id="menu-shade" aria-label="ปิดเมนู" onclick="toggleMobileMenu()"></button>
 
   <main>
     <header class="topbar">
       <div class="topbar-left">
         <div class="ticker-bar">
-          <button class="btn" id="mobile-menu-btn" onclick="toggleMobileMenu()">☰ เมนู</button>
+          <button class="btn" id="mobile-menu-btn" aria-controls="main-menu" aria-expanded="false" onclick="toggleMobileMenu()">☰ เมนู</button>
           <select id="global-symbol" onchange="onSymbolChange()" style="font-weight:600; max-width:260px;">
             <optgroup label="🇹🇭 ดัชนีตลาดหลักทรัพย์">
               <option value="^SET.BK">^SET.BK (ดัชนี SET Index)</option>
@@ -320,6 +359,7 @@
               <option value="MASTER.BK">MASTER.BK (มาสเตอร์ สไตล์)</option>
             </optgroup>
           </select>
+          <button class="btn" id="mobile-tools" aria-expanded="false" onclick="this.ariaExpanded = this.ariaExpanded !== 'true'">⚙ เพิ่มเติม</button>
           <input id="custom-symbol-input" type="text" placeholder="พิมพ์หุ้น เช่น PTTEP.BK" style="width:145px; font-size:13.5px;" onkeydown="if(event.key==='Enter') addCustomSymbol()" />
           <button class="btn" onclick="addCustomSymbol()" title="เพิ่ม/สลับไปหุ้น .BK ที่พิมพ์">+ หุ้น</button>
           <select id="global-interval" onchange="loadChart()">
@@ -3063,6 +3103,10 @@
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (mobileLayout.matches) {
+          setMobileMenu(false);
+          window.scrollTo({top:0, behavior:'smooth'});
+        }
         if (!btn.dataset.tab) return;
         const targetSec = document.getElementById('tab-' + btn.dataset.tab);
         if (!targetSec) return;
@@ -3096,13 +3140,26 @@
         }
         if (t === 'journal') { loadState(); loadJournalReview(); }
         if (t === 'profile') loadMemberProfile();
-        document.querySelector('aside')?.classList.remove('open');
       });
     });
 
-    function toggleMobileMenu() {
-      document.querySelector('aside')?.classList.toggle('open');
+    const mobileLayout = matchMedia('(max-width:900px)');
+    const drawer = document.getElementById('main-menu');
+    const menuButton = document.getElementById('mobile-menu-btn');
+    function setMobileMenu(open) {
+      drawer.classList.toggle('open',open);
+      menuButton.setAttribute('aria-expanded',String(open));
+      document.querySelector('main').inert = open;
+      if (open) drawer.querySelector('.nav-btn.active')?.focus();
+      else if (drawer.contains(document.activeElement)) menuButton.focus({preventScroll:true});
     }
+    function toggleMobileMenu() {
+      setMobileMenu(!drawer.classList.contains('open'));
+    }
+    mobileLayout.addEventListener('change', () => setMobileMenu(false));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && drawer.classList.contains('open')) setMobileMenu(false);
+    });
 
     function onSymbolChange() {
       const s = sym();

@@ -312,7 +312,139 @@ DEFAULT_CONFIG = {
 }
 
 
+_DB_URL = (os.environ.get("DATABASE_URL") or "").strip()
+_SUPA_URL = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+_SUPA_KEY = (os.environ.get("SUPABASE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+_PG_LOCK = threading.Lock()
+_PG_INIT_DONE = False
+
+
+def get_storage_mode() -> str:
+    if _DB_URL:
+        return "postgresql"
+    if _SUPA_URL and _SUPA_KEY:
+        return "supabase"
+    return "local_json"
+
+
+def _storage_key(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(SET_DIR.resolve()).as_posix()
+    except Exception:
+        return path.name
+
+
+def _pg_connect():
+    import ssl
+    import pg8000
+    u = urlparse(_DB_URL)
+    ssl_ctx = None
+    if "localhost" not in (u.hostname or "") and "127.0.0.1" not in (u.hostname or ""):
+        ssl_ctx = ssl.create_default_context()
+    return pg8000.connect(
+        user=urllib.parse.unquote(u.username or "postgres"),
+        password=urllib.parse.unquote(u.password or ""),
+        host=u.hostname or "localhost",
+        port=u.port or 5432,
+        database=(u.path or "/postgres").lstrip("/"),
+        ssl_context=ssl_ctx,
+        timeout=8,
+    )
+
+
+def _pg_ensure_table() -> None:
+    global _PG_INIT_DONE
+    if _PG_INIT_DONE or not _DB_URL:
+        return
+    with _PG_LOCK:
+        if _PG_INIT_DONE:
+            return
+        conn = _pg_connect()
+        try:
+            cur = conn.cursor()
+            cur.execute("CREATE TABLE IF NOT EXISTS sloth_kv (k TEXT PRIMARY KEY, v JSONB NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW())")
+            conn.commit()
+            _PG_INIT_DONE = True
+        finally:
+            conn.close()
+
+
+def _cloud_get_doc(key: str):
+    if _DB_URL:
+        try:
+            _pg_ensure_table()
+            conn = _pg_connect()
+            try:
+                cur = conn.cursor()
+                cur.execute("SELECT v FROM sloth_kv WHERE k = %s", (key,))
+                row = cur.fetchone()
+                if not row:
+                    return None, False
+                val = row[0]
+                if isinstance(val, str):
+                    val = json.loads(val)
+                return val, True
+            finally:
+                conn.close()
+        except Exception:
+            return None, False
+    if _SUPA_URL and _SUPA_KEY:
+        try:
+            url = f"{_SUPA_URL}/rest/v1/sloth_kv?k=eq.{urllib.parse.quote(key)}&select=v"
+            req = urllib.request.Request(url, headers={"apikey": _SUPA_KEY, "Authorization": f"Bearer {_SUPA_KEY}"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                rows = json.loads(r.read().decode("utf-8"))
+            if rows and isinstance(rows, list) and "v" in rows[0]:
+                return rows[0]["v"], True
+            return None, False
+        except Exception:
+            return None, False
+    return None, False
+
+
+def _cloud_set_doc(key: str, data) -> None:
+    raw_json = json.dumps(data, ensure_ascii=False)
+    if _DB_URL:
+        try:
+            _pg_ensure_table()
+            conn = _pg_connect()
+            try:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO sloth_kv (k, v, updated_at) VALUES (%s, %s::jsonb, NOW()) "
+                    "ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v, updated_at = NOW()",
+                    (key, raw_json),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:
+            pass
+    elif _SUPA_URL and _SUPA_KEY:
+        try:
+            url = f"{_SUPA_URL}/rest/v1/sloth_kv"
+            payload = json.dumps([{"k": key, "v": data}], ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                method="POST",
+                headers={
+                    "apikey": _SUPA_KEY,
+                    "Authorization": f"Bearer {_SUPA_KEY}",
+                    "Content-Type": "application/json",
+                    "Prefer": "resolution=merge-duplicates",
+                },
+            )
+            urllib.request.urlopen(req, timeout=8).read()
+        except Exception:
+            pass
+
+
 def read_json_safe(path: Path, default=None):
+    if _DB_URL or (_SUPA_URL and _SUPA_KEY):
+        val, found = _cloud_get_doc(_storage_key(path))
+        if found:
+            return val
     if not path.exists():
         return default
     try:
@@ -324,6 +456,8 @@ def read_json_safe(path: Path, default=None):
 def write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if _DB_URL or (_SUPA_URL and _SUPA_KEY):
+        _cloud_set_doc(_storage_key(path), data)
 
 
 def get_set_tick_size(price: float) -> float:
@@ -4875,6 +5009,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({
                 "ok": True,
                 "auth": {"user": user, "mode": mode},
+                "storage_mode": get_storage_mode(),
                 "workspace": str(WORKSPACE),
                 "clock": get_gold_session_clock(),
                 "config": cfg,

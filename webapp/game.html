@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สลอธเทรดเดอร์ · 5 สนาม</title>
+<style>
+:root{--acc:#f5cf73;--bg:#070b12;--card:#111a27;--line:#243149;--dim:#9fb0c8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -100px,#1a2540,var(--bg) 70%) fixed var(--bg);color:#e9eef6;font:16px/1.55 system-ui,"Leelawadee UI",Tahoma,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:700px;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+.grid{display:block}
+@media(min-width:960px){#app{max-width:1180px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}.stage{position:sticky;top:10px}}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top h3{margin:0;flex:1;font-size:17px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{min-height:40px;min-width:44px;padding:4px 12px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 8px;text-align:center;min-width:0}
+.chip small{display:block;color:var(--dim);font-size:11px}.chip b{display:block;font-size:15px;white-space:nowrap}
+.up{color:#7ee2a8}.down{color:#ff8f9a}
+.dots{display:flex;gap:4px;margin:8px 0}.dots i{flex:1;height:6px;border-radius:3px;background:#1f2b3d}.dots i.g{background:#35d08a}.dots i.y{background:#f0a33a}.dots i.now{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.steps{display:flex;margin:4px 0 8px;counter-reset:s}
+.steps:empty{display:none}
+.steps i{flex:1;position:relative;font-style:normal;font-size:11px;text-align:center;color:#7f8da3}
+.steps i::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;margin:0 auto 2px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:13px;font-weight:700;position:relative;z-index:1}
+.steps i+i::after{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--line)}
+.steps i.on{color:var(--acc);font-weight:700}.steps i.on::before{background:var(--acc);border-color:var(--acc);color:#14100a}
+.steps i.ok{color:#7ee2a8}.steps i.ok::before{content:"✓";border-color:#35d08a;color:#7ee2a8}
+.scene{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+canvas{width:100%;display:block;border-radius:14px;border:1px solid var(--line)}
+#mascot{flex:none;width:76px;height:76px;border:0}
+#say{position:relative;flex:1;background:#f6ecd8;color:#2b1d0c;border-radius:14px;padding:8px 12px;font-size:14px}
+#say::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:#f6ecd8}
+#news{display:none;margin:8px 0 0;background:linear-gradient(90deg,#5a1722,#2c1220);border:1px solid #ff6b7a;border-radius:12px;padding:6px 10px;gap:10px;align-items:center;font-weight:700;font-size:14px}
+#boss{flex:none;width:56px;height:56px;border:0}
+.panel{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:16px;padding:14px;margin-top:8px;animation:in .22s ease-out}
+@media(min-width:960px){.panel{margin-top:0}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1;min-width:90px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:48px;padding:10px 12px;cursor:pointer;background:#22314a;color:#e9eef6;box-shadow:inset 0 -3px 0 #0005;transition:filter .12s,transform .08s;touch-action:manipulation}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(2px);box-shadow:none}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.buy{background:#178a54}.sell{background:#c23c49}.gold{background:var(--acc);color:#14100a}
+button[aria-pressed=true]{background:var(--acc);color:#14100a}
+.actions{position:sticky;bottom:0;background:var(--card);padding:8px 0 2px;margin-top:8px;z-index:2}
+label{display:block;margin:8px 0 2px}input[type=range]{width:100%;accent-color:var(--acc);height:40px}
+input[type=number]{font:700 24px system-ui;width:100%;min-width:0;background:#0b1220;color:var(--acc);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.size{display:flex;gap:8px}.size button{flex:none;width:58px;font-size:22px}
+.calc{background:#0b1220;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.num{color:var(--acc);font-weight:700}.dim{color:var(--dim);font-size:13px}
+ul{margin:8px 0;padding:0;list-style:none}li{padding:6px 0;border-bottom:1px solid var(--line)}
+.bar{height:14px;border-radius:7px;background:#c23c49;overflow:hidden}.bar span{display:block;height:100%;background:#1f9d63}
+h1{margin:2px 0 6px;color:var(--acc);font-size:22px}h2{margin:2px 0 8px;font-size:18px}
+.note{font-size:12px;color:#7f8da3;text-align:center;margin:12px 0 0}
+.ring{--p:0;flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 56%,transparent 58%),conic-gradient(var(--c) calc(var(--p)*1%),#22314a 0)}
+.ring b{font-size:26px}
+.result{display:flex;gap:14px;align-items:center}
+.cards{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+@media(min-width:420px){.cards{grid-template-columns:1fr 1fr}.cards>:last-child:nth-child(odd){grid-column:1/-1}}
+.arena{display:flex;gap:10px;align-items:center;text-align:left;border-left:5px solid var(--c)}.arena b{display:block}.arena small{display:block;color:var(--dim);font-weight:400;font-size:13px;line-height:1.35}.arena .ic{font-size:28px}.stars{display:block;color:var(--c);letter-spacing:2px}
+.rounds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.rounds button{padding:6px 2px;font-size:13px}
+dialog{width:min(92vw,440px);max-height:85vh;background:var(--card);color:inherit;border:1px solid var(--acc);border-radius:16px;padding:16px}
+dialog::backdrop{background:#000b}dt{font-weight:700;color:var(--acc);margin-top:8px}dd{margin:0}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}button{transition:none}}
+</style>
+
+
+</head>
+<body>
+<div id="app">
+  <header id="hud"></header>
+  <main class="grid">
+    <section class="stage">
+      <div class="scene">
+        <canvas id="mascot" width="184" height="184" aria-hidden="true"></canvas>
+        <div id="say" role="status"></div>
+      </div>
+      <canvas id="cv" width="720" height="380" aria-label="กราฟราคาจำลอง"></canvas>
+      <div id="news"><canvas id="boss" width="128" height="128" aria-hidden="true"></canvas><span id="newst"></span></div>
+    </section>
+    <section>
+      <div class="steps" id="steps"></div>
+      <div class="panel" id="panel"></div>
+    </section>
+  </main>
+  <div class="note">ราคาทั้งหมดเป็นข้อมูลจำลอง · เกมเพื่อฝึกวินัย ไม่ใช่คำแนะนำการลงทุน</div>
+<p style="grid-column:1/-1;flex:0 0 100%;width:100%;text-align:center;padding:6px 0 18px"><a href="/" id="tomenu" style="display:inline-block;padding:10px 18px;border:1px solid #ffffff33;border-radius:12px;color:#eef2ff;text-decoration:none">← กลับหน้าวิเคราะห์</a></p>
+
+</div>
+<dialog id="help">
+  <h2>ศัพท์ที่ต้องรู้</h2>
+  <dl>
+    <dt>SL (Stop Loss)</dt><dd>ราคาที่ยอมแพ้ ถึงแล้วปิดทันที ขาดทุนไม่บานปลาย</dd>
+    <dt>TP (Take Profit)</dt><dd>ราคาเป้าหมายที่จะปิดรับกำไร</dd>
+    <dt>ATR</dt><dd>ระยะที่ราคาแกว่งโดยเฉลี่ยต่อหนึ่งแท่ง</dd>
+    <dt>1R</dt><dd>เงินที่เสี่ยงในไม้นั้น ได้ +2R คือกำไรสองเท่าของที่เสี่ยง</dd>
+    <dt>แนวรับ / แนวต้าน</dt><dd>บริเวณที่ราคาเคยเด้งขึ้น / เคยถูกกดลง</dd>
+    <dt>เบรกหลอก</dt><dd>ราคาหลุดกรอบแล้ววกกลับเข้ามา</dd>
+  </dl>
+  <form method="dialog"><button class="gold" style="width:100%">เข้าใจแล้ว</button></form>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), c=cv.getContext('2d'), mc=$('mascot').getContext('2d'), bc=$('boss').getContext('2d');
+const HIST=60, FUT=30, ROUNDS=10;
+const WEEK=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์'];
+// news อยู่ไม้สุดท้ายเสมอ (ไม้บอส)
+const MIX=['up','up','up','up','down','down','down','down','range','range','range','fake','fake','rev','rev'];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const M={
+ gold:{name:'ทองคำ',acc:'#f5cf73',ic:'🥇',tag:'ทอง',cur:'$',start:5000,base:()=>3450+Math.random()*120,vol:1.7,dec:1,tick:0,mult:100,step:.01,max:1,sd:2,unit:'ล็อต',one:'1 ล็อต = 100 ออนซ์',cost:()=>.3,dist:v=>'$'+v.toFixed(1),
+  boss:{n:'อสูรข่าวแดง',c:'#e8503a'},news:'อีกไม่กี่แท่งจะประกาศเงินเฟ้อสหรัฐฯ',tune:[523,659,784],rules:['🚨 ข่าวแดง ราคาสะบัดสองทาง','🌙 คืนวันพุธถือนาน โดนค่าสวอป 3 เท่า'],line:'ข่าวแดงและค่าสวอป'},
+ set:{name:'หุ้นไทย',cash:true,acc:'#5fd3a0',ic:'📈',tag:'หุ้น',cur:'฿',start:100000,base:()=>36+Math.random()*6,vol:.4,dec:2,tick:.25,mult:1,step:100,max:10000,sd:0,unit:'หุ้น',one:'ซื้อครั้งละ 100 หุ้น',cost:p=>p*.0034,dist:v=>v.toFixed(2)+' บาท',longOnly:true,
+  mix:['up','up','up','up','up','up','down','down','down','range','range','fake','rev'],
+  boss:{n:'ยักษ์ดอกเบี้ย',c:'#3f9d6b'},news:'อีกไม่กี่แท่ง กนง. จะประกาศดอกเบี้ย',tune:[587,740,880],rules:['🛒 ซื้อเป็น Board Lot ครั้งละ 100 หุ้น','🚫 ขายชอร์ตไม่ได้ ขาลงให้รอ','💸 ค่าคอมคิดทั้งขาซื้อและขาย','📏 ราคาขยับช่องละ 0.25 บาท'],line:'ซื้ออย่างเดียว มีค่าคอม'},
+ crypto:{name:'คริปโต',acc:'#ffa24a',ic:'₿',tag:'BTC',cur:'$',start:5000,base:()=>46000+Math.random()*6000,vol:220,dec:0,tick:0,mult:1,step:.001,max:.2,sd:3,unit:'BTC',one:'1 BTC คือ 1 เหรียญเต็ม',cost:p=>p*.001,dist:v=>'$'+Math.round(v),wick:1.7,days:[...WEEK,'เสาร์','อาทิตย์'],
+  boss:{n:'วาฬล่า SL',c:'#3b82e0'},news:'อีกไม่กี่แท่ง ก.ล.ต. สหรัฐฯ จะตัดสินเรื่อง ETF',tune:[440,880,660],rules:['🕒 เปิด 24 ชั่วโมง ไม่เว้นเสาร์อาทิตย์','🪤 ไส้เทียนยาว SL ที่ชิดเกินโดนกวาดง่าย','💸 มีค่าธรรมเนียม และ Funding เมื่อถือนาน'],line:'แกว่งแรง ไส้ยาว'},
+ forex:{name:'Forex',acc:'#b29bff',ic:'💱',tag:'EUR',cur:'$',start:5000,base:()=>1.055+Math.random()*.02,vol:.0004,dec:5,tick:0,mult:100000,step:.01,max:1,sd:2,unit:'ล็อต',one:'1 ล็อต = 100,000 หน่วย',cost:()=>.00008,dist:v=>(v*10000).toFixed(1)+' pips',stop:.95,
+  boss:{n:'มังกร NFP',c:'#9b59d0'},news:'อีกไม่กี่แท่งจะประกาศตัวเลขจ้างงานสหรัฐฯ (NFP)',tune:[494,622,740],rules:['📏 นับระยะเป็น pip','🏆 กติกา Prop Firm ขาดทุนถึง 5% ถือว่าตกรอบ','🚨 ข่าว NFP ราคาสะบัดแรง'],line:'นับ pip กติกา Prop Firm'},
+ us:{name:'หุ้นสหรัฐฯ',cash:true,acc:'#6fb6ff',ic:'🗽',tag:'CHIP',cur:'$',start:10000,base:()=>135+Math.random()*15,vol:.9,dec:2,tick:0,mult:1,step:1,max:1000,sd:0,unit:'หุ้น',one:'หุ้นชิปจำลอง',cost:()=>.02,dist:v=>'$'+v.toFixed(2),gap:true,
+  boss:{n:'ผีงบการเงิน',c:'#cfd8e8'},news:'หุ้นตัวนี้จะประกาศงบคืนนี้',tune:[392,523,784],rules:['📊 วันประกาศงบ ราคากระโดดข้าม SL ได้','🕳️ ราคาเปิดเลย SL จะปิดที่ราคาเปิด ขาดทุนเกินแผน','↕️ ซื้อและขายชอร์ตได้'],line:'ระวังวันประกาศงบ'}
+};
+const LEVELS={easy:{n:'ฝึกหัด',d:'เห็นเงินที่เสี่ยงทันที มีคำใบ้ เกรดสูงสุด B'},normal:{n:'ปกติ',d:'ต้องคำนวณขนาดไม้เอง'},hard:{n:'โหด',d:'ไม่มีเส้นเฉลี่ยและแนวรับแนวต้าน กราฟแกว่งกว่า'}};
+const TYPE={up:'ขาขึ้น',down:'ขาลง',range:'ออกข้าง',fake:'เบรกหลอก',rev:'กลับตัว',news:'ข่าวใหญ่'};
+const FAIL={dir:'เข้าผิดทิศ หรือเข้าตอนไม่มีแนวโน้ม',sl:'วาง SL ไม่พ้นจุดแกว่ง หรือกว้างเกิน',rr:'กำไรคาดหวังน้อยกว่า 1.5 เท่าของความเสี่ยง',size:'ขนาดไม้ไม่พอดี (ควรเสี่ยง 0.5–1%)',emo:'เพิ่มความเสี่ยงหลังขาดทุน',boss:'เข้าออเดอร์ก่อนข่าวใหญ่',hold:'ใจไม่นิ่งระหว่างถือไม้',miss:'พลาดจังหวะตอนแนวโน้มชัด'};
+
+let K=M.gold, id='gold', lv='normal', G=null, R=null, mood='idle', muted=false, AC=null, crown=false;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function beep(f,d=.08,delay=0,type='triangle'){if(muted)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(type==='triangle'?.08:.04,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const jingle=(a,type)=>a.forEach((f,i)=>beep(f,.18,i*.11,type));
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const stopAt=()=>K.start*(K.stop||.94), days=()=>K.days||WEEK;
+const tk=v=>K.tick?Math.round(v/K.tick)*K.tick:v;
+const bestOf=k=>+(store('sloth-best-'+k)||(k==='gold'&&store('sloth-gold-best'))||0);
+
+/* ---------- ตลาดจำลอง ---------- */
+function candle(open,move,wick){let o=tk(open),close=tk(open+move),h=tk(Math.max(o,close)+Math.abs(gauss())*wick),l=tk(Math.min(o,close)-Math.abs(gauss())*wick);return{o,c:close,h:Math.max(h,o,close),l:Math.min(l,o,close)}}
+function market(type){
+  const vol=K.vol, w=vol*.6*(K.wick||1), hard=lv==='hard'?1.25:lv==='easy'?.75:1;
+  const dir=type==='up'||type==='rev'?1:type==='down'?-1:0, sign=type==='rev'&&!K.longOnly&&Math.random()<.5?-1:1;
+  const d=dir*sign, bars=[], phase=Math.random()*6.28, side=Math.random()<.5?1:-1;
+  const base=K.base(); let p=base-d*vol*20;
+  for(let i=0;i<HIST;i++){
+    let m;
+    if(d){
+      const wave=Math.sin(i/2.3+phase)*.75*hard;
+      m=d*vol*.55+wave*vol+gauss()*vol*.75*hard;
+      if(type==='rev'){ if(i>=HIST-13) m=-d*vol*.95+gauss()*vol*.6; }
+      else if(i>=HIST-6) m=-d*vol*(lv==='hard'?.8:.4)+gauss()*vol*.6;
+    } else {
+      m=(base-p)*.22+gauss()*vol*(type==='news'?.5:1.15)*hard;
+      // เบรกหลอก: สามแท่งสุดท้ายพุ่งออกนอกกรอบ
+      if(type==='fake'&&i>=HIST-3) m=side*vol*(1.5+Math.random()*.5);
+    }
+    const k=candle(p,m,w); bars.push(k); p=k.c;
+  }
+  const holds=Math.random()<(lv==='hard'?.64:.7), brk=type==='range'&&Math.random()<.3?side:0;
+  const after=Math.random()<.5?1:-1, fails=Math.random()<.75;
+  for(let i=0;i<FUT;i++){
+    let m, wick=w;
+    if(type==='rev') m=(holds?-.5:.55)*d*vol+gauss()*vol*1.1;
+    else if(d) m=(holds?.55:-.5)*d*vol+Math.sin(i/2.3)*vol*.4+gauss()*vol*1.05;
+    else if(type==='fake') m=(i<9?(fails?-.6:.55)*side*vol:(base-p)*.1)+gauss()*vol;
+    else if(type==='news'){
+      if(K.gap){m=gauss()*vol*1.3+after*.2*vol; if(!i)p+=after*vol*9}
+      else if(i<3){m=[1,-2,1][i]*after*vol*3.2+gauss()*vol; wick=vol*4}
+      else m=gauss()*vol*1.6+after*.3*vol;
+    } else m=brk?brk*.6*vol+gauss()*vol:(base-p)*.22+gauss()*vol*1.25;
+    const k=candle(p,m,wick); bars.push(k); p=k.c;
+  }
+  return {bars,sign};
+}
+function ema(bars,n){let e=bars[0].c;return bars.map(b=>e+=(b.c-e)*2/(n+1))}
+function atr(){let s=0;for(let i=HIST-14;i<HIST;i++)s+=R.bars[i].h-R.bars[i].l;return s/14}
+
+/* ---------- กติกา ---------- */
+function newGame(){
+  const types=[...shuffle([...(K.mix||MIX)]).slice(0,9),'news'];
+  mapOn=false;walk=null;G={bossHp:BOSS_HP,eq:K.start,n:0,types,scores:[],log:[],lastLoss:false,lastRisk:0,wins:0,trades:0,waits:0,goodWaits:0,over:0};
+  nextRound();
+}
+function makeRound(type){const m=market(type);return{type,bars:m.bars,sign:m.sign,day:0,side:null,sl:1.5,tp:3,lot:0,shown:HIST,step:0,fails:[],entry:m.bars[HIST-1].c}}
+function nextRound(){
+  R=makeRound(G.types[G.n]); R.day=G.n%days().length; R.cost=K.cost(R.entry);
+  mood=R.type==='news'?'worry':'idle';
+  if(R.type==='news')jingle([196,185,175],'sawtooth');
+  render(); if(R.type==='news')bossIntro(); window.scrollTo(0,0);
+}
+const dirSign=()=>R.side==='buy'?1:-1;
+const levels=()=>{const a=atr(),d=dirSign();return{sl:tk(R.entry-d*Math.max(K.tick,R.sl*a)),tp:tk(R.entry+d*R.tp*a)}};
+const perUnit=()=>(Math.abs(R.entry-levels().sl)+R.cost)*K.mult;
+const riskUsd=()=>perUnit()*R.lot;
+const rrNow=()=>{const l=levels();return Math.max(0,Math.abs(l.tp-R.entry)-R.cost)/(Math.abs(R.entry-l.sl)+R.cost)};
+// หุ้นซื้อด้วยเงินสด ห้ามเกินพอร์ต
+const maxLot=()=>K.cash?Math.min(K.max,Math.floor(G.eq/R.entry/K.step)*K.step):K.max;
+function swingOk(){const k=R.bars.slice(HIST-8,HIST),l=levels();return R.side==='buy'?l.sl<=Math.min(...k.map(b=>b.l)):l.sl>=Math.max(...k.map(b=>b.h))}
+const trend=()=>R.type==='up'?'buy':R.type==='down'?'sell':null;
+const trendSide=()=>K.longOnly&&trend()==='sell'?null:trend();
+const sizePts=pct=>pct>=.45&&pct<=1.05?[25,true]:pct>=.25&&pct<=2.05?[10,false]:[0,false];
+
+function simulate(){
+  const set=[];for(let i=HIST-30;i<HIST;i++){const b=R.bars[i],p=R.bars[i-1].c;set.push([b.c-p,b.h-p,b.l-p])}
+  const mean=set.reduce((a,x)=>a+x[0],0)/set.length, l=levels(), d=dirSign(), risk=Math.abs(R.entry-l.sl)+R.cost, win=(Math.abs(l.tp-R.entry)-R.cost)/risk;
+  let tp=0,sl=0,total=0; const N=1500;
+  for(let n=0;n<N;n++){
+    let p=R.entry,r=null;
+    for(let i=0;i<FUT;i++){
+      const [m,h,lw]=set[Math.random()*set.length|0], drift=mean*.5;
+      if((p+(d>0?lw:h)-drift-l.sl)*d<=0){r=-1;sl++;break}
+      if((p+(d>0?h:lw)-drift-l.tp)*d>=0){r=win;tp++;break}
+      p+=m-drift;
+    }
+    total+=r===null?((p-R.entry)*d-R.cost)/risk:r;
+  }
+  return{tp:tp/N,sl:sl/N,avg:total/N};
+}
+function checks(){
+  // คะแนนขนาดไม้ใช้คำตอบครั้งแรกที่กดตรวจ กันการลองผิดลองถูก
+  const risk=riskUsd()/G.eq*100, sz=sizePts(risk), rr=rrNow();
+  const revenge=G.lastLoss&&risk>G.lastRisk*1.25&&risk>.75;
+  const list=[
+    {k:'dir',ok:R.side===trend(),pts:25,pre:'ทิศทาง',t:R.side===trend()?'เข้าตามแนวโน้ม':R.type==='rev'?'โครงสร้างเพิ่งกลับตัว ควรรอ':R.type==='fake'?'ราคาเพิ่งหลุดกรอบ ยังไม่ยืนยัน':trend()?'สวนแนวโน้ม':'ตลาดไม่มีแนวโน้มชัด'},
+    {k:'sl',ok:swingOk()&&R.sl<=3.5,pts:20,pre:'จุดตัดขาดทุน',t:!swingOk()?'SL ยังอยู่ในช่วงแกว่งล่าสุด':R.sl>3.5?'SL กว้างเกินไป':'SL อยู่พ้นจุดแกว่งล่าสุด'},
+    {k:'rr',ok:rr>=1.5,pts:20,pre:'ความคุ้ม',t:'กำไรสุทธิต่อความเสี่ยง '+rr.toFixed(2)+' เท่า (ควร 1.5 ขึ้นไป)'},
+    {k:'size',ok:sz[1],half:sz[0]===10,pts:25,pre:'ขนาดไม้',t:'เสี่ยง '+risk.toFixed(2)+'% (เป้า 0.5–1%)'},
+    {k:'emo',ok:!revenge,pts:10,pre:'อารมณ์',t:revenge?'เพิ่มความเสี่ยงหลังขาดทุน = เทรดแก้แค้น':'ไม่ได้เร่งเอาคืน'}
+  ];
+  if(R.type==='news')list.push({k:'boss',ok:false,pts:0,pre:'ข่าว',t:K.gap?'ถือข้ามวันประกาศงบ ราคาอาจกระโดดข้าม SL':'เข้าออเดอร์ก่อนข่าวใหญ่ ราคาจะสะบัดแรง'});
+  return list;
+}
+function order(){
+  const list=checks(); let score=list.reduce((s,x)=>s+(x.ok?x.pts:x.half?10:0),0);
+  if(R.type==='news')score=Math.max(0,score-40);
+  R.score=score; R.list=list; R.fails=list.filter(x=>!x.ok).map(x=>x.k); R.step=5; mood='watch'; G.trades++;
+  R.risk=riskUsd()/G.eq*100; if(R.risk>1.05)G.over++;
+  render(); play(FUT);
+}
+function skip(){
+  R.side=null; R.step=5; G.waits++;
+  if(trendSide()){R.score=20;R.fails=['miss'];mood='idle'}else{R.score=95;R.fails=[];G.goodWaits++;mood='sleep'}
+  render(); play(12);
+}
+/* ---------- ถือไม้สด: แท่งวิ่ง จุดตัดสินใจ และบททดสอบใจ ---------- */
+const TITLES=[[0,'ลูกสลอธ'],[400,'สลอธฝึกหัด'],[1200,'สลอธใจนิ่ง'],[2600,'สลอธนักวางแผน'],[5000,'ปรมาจารย์กิ่งไม้']];
+const getXp=()=>{try{return +localStorage.getItem('sloth-xp')||0}catch(e){return 0}};
+const rankOf=x=>{let i=0;while(i+1<TITLES.length&&x>=TITLES[i+1][0])i++;return i};
+const xpBar=()=>{const x=getXp(),i=rankOf(x),nx=TITLES[i+1];return`<div class="xp"><div><b>${TITLES[i][1]}</b><span>${nx?x+' / '+nx[0]+' XP':x+' XP · สูงสุด'}</span></div><i><em style="width:${nx?(x-TITLES[i][0])/(nx[0]-TITLES[i][0])*100:100}%"></em></i></div>`};
+const legs=()=>[{entry:R.entry,lot:R.lot,cost:R.cost},...(R.add?[R.add]:[])];
+const pnlAt=p=>legs().reduce((a,g)=>a+((p-g.entry)*dirSign()-g.cost)*g.lot*K.mult,0);
+const addLot=()=>+Math.min(R.lot,Math.max(0,(K.cash?G.eq/R.entry-R.lot:K.max))).toFixed(K.sd);
+const EVENTS={
+  fear:{t:'ราคาวิ่งเข้าหา SL แล้ว!',q:'ใจเต้นแรง จะทำยังไง',o:[['hold','🧘 ถือตามแผน'],['widen','↔️ ขยับ SL ออกไปก่อน'],['cut','🏃 ปิดหนีตอนนี้']]},
+  greed:{t:'กำไรมาครึ่งทางแล้ว!',q:'มือเริ่มคัน จะทำยังไง',o:[['hold','🧘 ถือตามแผน'],['even','🛡️ เลื่อน SL มาบังทุน'],['take','💰 ปิดเก็บกำไรเลย'],['add','🚀 เพิ่มไม้อีกเท่าตัว']]},
+  fomo:{t:'📱 เพื่อนส่งรูปกำไรมาอวด',q:'"ไม้นี้ชัวร์ อัดเพิ่มสิ!"',o:[['hold','🔕 ปิดแจ้งเตือน ถือตามแผน'],['add','🚀 อัดเพิ่มอีกเท่าตัว']]},
+  chase:{t:'ราคาวิ่งไปแล้วโดยไม่มีเรา!',q:'กลัวตกรถ จะทำยังไง',o:[['hold','🧘 ไม่ใช่จังหวะเรา รอต่อ'],['chase','🏃 กระโดดตามไป']]}
+};
+function act(kind,pick,b){
+  const d=R.side?dirSign():0, say=(t,pt,bad)=>{R.mind.push({t,pt,bad,k:pick})};
+  if(pick==='hold') say(kind==='chase'?'ไม่ไล่ราคา':kind==='fomo'?'ไม่สนเสียงรอบข้าง':'ทำตามแผนที่วางไว้',kind==='chase'?0:3,false);
+  else if(pick==='widen'){R.live.sl=tk(R.entry-d*Math.abs(R.entry-R.live.sl)*1.8);say('ขยับ SL ออกเพราะกลัว ความเสี่ยงบานปลาย',-30,true);G.over++}
+  else if(pick==='cut'){say('ปิดหนีก่อนถึง SL ตามอารมณ์',-10,true);return{exit:b.c,why:'ปิดหนีเอง'}}
+  else if(pick==='even'){R.live.sl=tk(R.entry+d*R.cost);say('เลื่อน SL บังทุน ป้องกันกำไรกลายเป็นขาดทุน',3,false)}
+  else if(pick==='take'){say('ปิดกำไรก่อนถึงเป้า ทำให้กำไรไม่คุ้มความเสี่ยง',-10,true);return{exit:b.c,why:'ปิดเก็บกำไรเอง'}}
+  else if(pick==='add'){const lot=addLot();if(lot>0)R.add={entry:b.c,lot,cost:K.cost(b.c)};say('อัดไม้เพิ่มกลางทาง เสี่ยงเกินแผน',-30,true);G.over++}
+  else if(pick==='chase'){
+    R.side=b.c>R.entry?'buy':'sell';R.entry=b.c;R.cost=K.cost(b.c);R.lot=+Math.max(K.step,Math.floor(G.eq*.01/perUnit()/K.step)*K.step).toFixed(K.sd);
+    R.lot=Math.min(R.lot,maxLot());R.live=levels();R.risk=riskUsd()/G.eq*100;R.list=[];G.trades++;if(!R.fails.length)G.goodWaits--;say('ไล่ราคาเพราะกลัวตกรถ',-65,true);
+  }
+  return null;
+}
+function livePanel(){
+  const e=$('live');if(!e||!R.side||!R.live)return;
+  const p=(R.partial||R.bars[R.shown-1]).c, v=pnlAt(p), l=R.live, pos=Math.max(0,Math.min(100,(p-l.sl)/(l.tp-l.sl)*100));
+  e.innerHTML=`<div class="pl ${v>=0?'up':'down'}">${v>=0?'+':'−'}${money(Math.abs(v))}</div><div class="track"><i style="left:${pos}%">🦥</i></div><div class="ends"><span>SL</span><span>TP</span></div>`;
+}
+function shake(){if(!calm&&cv.animate)cv.animate([{transform:'translateX(-12px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:420})}
+function confetti(){
+  if(calm)return;
+  for(let i=0;i<46;i++){const e=document.createElement('b');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#f5cf73','#35d08a','#59c7ff','#ff8fb0'][i%4]};animation-delay:${Math.random()*.35}s;animation-duration:${1.3+Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+}
+function play(n){
+  const me=R;let sub=0,asked=[],wait=null,beat=0;
+  R.mind=[];R.live=R.side?levels():null;
+  const stop=(exit,why)=>{R.partial=null;finish(exit,why,R.shown-HIST)};
+  const ask=(kind,b)=>{
+    const ev=EVENTS[kind];asked.push(kind);mood='worry';
+    wait={left:10000,done:false};
+    const opts=ev.o.filter(([k])=>k!=='add'||addLot()>0);
+    $('ev').innerHTML=`<div class="event"><h3>${ev.t}</h3><p>${ev.q}</p><div class="opts">${opts.map(([k,t])=>`<button data-ev="${k}">${t}</button>`).join('')}</div><i><em id="evt"></em></i></div>`;
+    const choose=k=>{if(!wait||wait.done)return;wait.done=true;const out=act(kind,k,b);$('ev').innerHTML='';wait=null;mood='watch';if(kind==='chase'&&R.side)render();livePanel();draw();if(out)return stop(out.exit,out.why);setTimeout(tick,300)};
+    wait.choose=choose;
+    document.querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>{beep(520,.05);choose(x.dataset.ev)});
+    $('ev').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
+    const count=()=>{
+      if(me!==R||!wait||wait.done)return;
+      if(!$('help').open)wait.left-=200;
+      $('evt').style.width=Math.max(0,wait.left/100)+'%';
+      if(++beat%4===0){beep(70,.12,0,'sine');beep(62,.12,.16,'sine')}
+      if(wait.left<=0)return wait.choose('hold');
+      setTimeout(count,200);
+    };
+    count();
+  };
+  const tick=()=>{
+    if(me!==R)return;
+    const b=R.bars[R.shown], up=b.c>=b.o, path=[b.o,up?b.l:b.h,up?b.h:b.l,b.c];
+    if(sub<3&&!calm){
+      sub++;const seen=path.slice(0,sub+1);
+      R.partial={o:b.o,h:Math.max(...seen),l:Math.min(...seen),c:seen[seen.length-1]};
+      draw();livePanel();return setTimeout(tick,52);
+    }
+    sub=0;R.partial=null;const i=R.shown;R.shown++;let exit=null,why='';
+    if(R.side){
+      const d=dirSign(),l=R.live;
+      // แท่งเดียวแตะทั้งสองเส้น ให้นับ SL ก่อนเสมอ
+      if(K.gap&&(b.o-l.sl)*d<0){exit=b.o;why='ราคากระโดดข้าม SL'}
+      else if((d>0?b.l:b.h)*d<=l.sl*d){exit=l.sl;why='โดน SL'; if(R.type==='news'&&!K.gap&&i-HIST<3){exit-=d*atr()*1.2;if(K.tick)exit=(d>0?Math.floor(exit/K.tick):Math.ceil(exit/K.tick))*K.tick; why='โดน SL และราคาหลุดตอนข่าว (Slippage)'}}
+      else if((d>0?b.h:b.l)*d>=l.tp*d){exit=l.tp;why='ถึง TP'}
+      else if(R.shown===HIST+n){exit=b.c;why='หมดเวลา ปิดที่ราคาตลาด'}
+      beep(b.c>b.o?660:440,.03);
+      mood=pnlAt(b.c)>0?'happy':'watch';
+    }
+    draw();livePanel();
+    if(exit!==null)return stop(exit,why);
+    if(R.shown===HIST+n)return stop(null,'');
+    const k=i-HIST;
+    if(k>=1&&asked.length<2){
+      if(R.side&&!asked.includes('chase')){
+        const d=dirSign(),l=R.live,move=(b.c-R.entry)*d;
+        if(!asked.includes('fear')&&-move/Math.abs(R.entry-l.sl)>=.45)return ask('fear',b);
+        if(!asked.includes('greed')&&move/Math.abs(l.tp-R.entry)>=.5)return ask('greed',b);
+        if(k===7&&!asked.length&&Math.random()<.6)return ask('fomo',b);
+      } else if(!R.side&&!asked.length&&k>=3&&Math.abs(b.c-R.entry)>atr()*1.6&&(!K.longOnly||b.c>R.entry))return ask('chase',b);
+    }
+    setTimeout(tick,calm?30:52);
+  };
+  setTimeout(tick,500);
+}
+function finish(exit,why,held){
+  let pnl=0,swap=0;
+  if(R.side){
+    pnl=pnlAt(exit);
+    const lots=legs().reduce((a,g)=>a+g.lot,0);
+    if(id==='gold'&&R.day===2&&held>15){swap=lots*90;pnl-=swap}
+    if(id==='crypto'&&held>15){swap=R.entry*lots*.0003;pnl-=swap}
+    G.eq+=pnl; G.lastLoss=pnl<0; G.lastRisk=R.risk; if(pnl>0)G.wins++;
+    mood=pnl>0?'happy':'worry';
+    if(pnl>0){jingle(K.tune);confetti()}else{jingle([262,208,165]);shake()}
+  } else {jingle([523,659]);mood=R.fails.length?'idle':'sleep'}
+  R.score=Math.max(0,Math.min(100,R.score+R.mind.reduce((a,m)=>a+m.pt,0)));
+  if(R.mind.some(m=>m.bad))R.fails.push('hold');
+  const before=rankOf(getXp());R.xp=Math.round(R.score/2);
+  try{localStorage.setItem('sloth-xp',getXp()+R.xp)}catch(e){}
+  R.levelUp=rankOf(getXp())>before?TITLES[rankOf(getXp())][1]:'';
+  if(R.levelUp){jingle([523,659,784,1047]);confetti()}
+  G.scores.push(R.score);
+  const dmg=bossDamage();
+  R.result={pnl,swap,why,held}; R.step=6; G.log.push(R); render(); bossHit(dmg);
+}
+function lesson(){
+  if(!R.side){
+    if(!trendSide()){
+      if(K.longOnly&&R.type==='down')return'ขาลงและเราชอร์ตไม่ได้ การถือเงินสดไว้คือคำตอบ';
+      return{news:'รอให้ข่าวผ่านไปก่อนคือการตัดสินใจที่ดีมาก',range:'ตลาดออกข้างไม่มีแต้มต่อ การไม่เทรดคือการรักษาเงิน',fake:'คุณไม่ไล่ราคาตอนเบรก นั่นหลบกับดักได้',rev:'โครงสร้างเพิ่งเปลี่ยน รอให้ชัดก่อนคือถูกแล้ว'}[R.type];
+    }
+    return'รอบนี้มีแนวโน้มชัด การย่อสั้น ๆ ไม่ได้แปลว่าแนวโน้มจบ';
+  }
+  const p=R.result.pnl;
+  if(R.score>=80)return p>0?'ทำถูกกระบวนการและได้กำไร รักษาแบบนี้ไว้':'แพ้แบบถูกวิธี เสียตามแผน (บวกค่าถือนานถ้ามี) ครั้งหน้าทำเหมือนเดิม';
+  return p>0?'กำไรรอบนี้มาจากโชคมากกว่าวินัย ทำบ่อย ๆ พอร์ตจะพัง':'ดูข้อที่มีเครื่องหมายเตือน แก้ทีละข้อในรอบหน้า';
+}
+const missions=()=>{const avg=G.scores.reduce((a,b)=>a+b,0)/(G.scores.length||1),done=G.scores.length===ROUNDS;return[
+  ['รออย่างถูกจังหวะ 3 ครั้ง',G.goodWaits>=3],['ไม่มีไม้ไหนเสี่ยงเกินเป้า 1% (ปัดเศษได้)',done&&G.over===0],['คะแนนวินัยเฉลี่ย 80 ขึ้นไป',done&&Math.round(avg)>=80]]};
+
+/* ---------- หน้าจอ ---------- */
+const fmtLot=v=>v.toLocaleString('en-US',{maximumFractionDigits:K.sd});
+const money=v=>(v<0?'-':'')+K.cur+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cash=v=>K.cur+v.toLocaleString('en-US');
+function hud(){
+  const avg=G&&G.scores.length?Math.round(G.scores.reduce((a,b)=>a+b)/G.scores.length):'–';
+  const diff=G?G.eq-K.start:0, chip=(l,v,cls)=>`<div class="chip"><small>${l}</small><b class="${cls||''}">${v}</b></div>`;
+  $('hud').innerHTML=`<div class="top"><h3>${G?K.ic+' สนาม'+K.name:'🦥 สลอธเทรดเดอร์'}</h3>${G?'<button id="home" aria-label="กลับหน้าเลือกสนาม">⌂ สนาม</button>':''}<button id="helpb" aria-label="คำศัพท์">?</button><button id="mute" aria-label="เปิดปิดเสียง">${muted?'🔇':'🔊'}</button></div>`+
+  (G?`<div class="chips">${chip('ไม้ · '+days()[R.day],(G.n+1)+'/'+ROUNDS)}${chip('พอร์ต',K.cur+Math.round(G.eq).toLocaleString('en-US'))}${chip('กำไร/ขาดทุน',(diff>=0?'+':'−')+K.cur+Math.round(Math.abs(diff)).toLocaleString('en-US'),diff>0?'up':diff<0?'down':'')}${chip('วินัย',avg)}</div>
+  <div class="dots" aria-hidden="true">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<G.log.length?(G.log[i].fails.length?'y':'g'):i===G.n?'now':''}"></i>`).join('')}</div>`:'');
+  $('mute').onclick=()=>{muted=!muted;hud()};
+  $('helpb').onclick=()=>$('help').showModal();
+  if($('home'))$('home').onclick=()=>{
+    if(!G.log.length||G.log.length>=ROUNDS||$('home').dataset.sure)return intro();
+    // กดซ้ำเพื่อยืนยัน กันเผลอทิ้งสัปดาห์ที่เล่นอยู่
+    $('home').dataset.sure=1;$('home').textContent='กดอีกครั้งเพื่อออก';
+  };
+}
+function stepsBar(){
+  const at=R?R.step:-1;
+  $('steps').innerHTML=at<0?'':['เข้าไหม','แผนออก','จำลอง','ขนาดไม้','ตรวจเสี่ยง'].map((s,i)=>`<i class="${i===at?'on':at>i&&R.side?'ok':''}">${s}</i>`).join('');
+}
+const li=x=>`<li>${x.ok?'✅':'⚠️'} <b>${x.pre}</b> · ${x.t}</li>`;
+function render(){
+  hud(); bossBar(); stepsBar(); draw();
+  const P=$('panel'), N=$('news'), warn=[];
+  if(R.type==='news'&&R.step<6)warn.push('บอส: '+K.boss.n+' · '+K.news);
+  if(id==='gold'&&R.day===2&&R.step<5)warn.push('🌙 คืนวันพุธ: ถือเกิน 15 แท่งโดนค่าสวอป 3 เท่า');
+  if(id==='crypto'&&R.day>4&&R.step<5)warn.push('🌊 สุดสัปดาห์สภาพคล่องบาง ระวังไส้เทียน');
+  N.style.display=warn.length?'flex':'none'; $('newst').textContent=warn.join(' · '); $('boss').style.display=R.type==='news'?'block':'none';
+  let say='',h='';
+  if(R.step===0){
+    say=R.type==='news'?'บอสมาแล้ว ไม่จำเป็นต้องสู้ทุกครั้งนะ':lv==='easy'?'ดูจุดสูงจุดต่ำ ถ้ายกขึ้นเรื่อย ๆ คือขาขึ้น ถ้าไม่ชัดให้รอ':lv==='hard'?'ไม่มีเส้นช่วยแล้ว อ่านจากแท่งราคาเอง':'ระวังกับดัก เบรกแล้วอาจกลับเข้ากรอบ แนวโน้มก็กลับตัวได้';
+    h=`<h2>1 · จะเข้าไหม?</h2><div class="row actions"><button class="buy" id="buy">▲ ซื้อ (Buy)</button>${K.longOnly?'':'<button class="sell" id="sell">▼ ขาย (Sell)</button>'}<button id="wait">รอ ไม่เทรด</button></div>`;
+  } else if(R.step===1){
+    say='คิดก่อนว่าถ้าผิดจะออกตรงไหน'+(lv==='hard'?'':' เส้นประสีเทาคือจุดแกว่งล่าสุด');
+    h=`<h2>2 · แผนออก (${R.side==='buy'?'Buy':'Sell'})</h2>
+    <label for="sl">ตัดขาดทุน SL ห่าง <span class="num" id="slv"></span></label><input type="range" id="sl" min="0.5" max="4.5" step="0.25" value="${R.sl}">
+    <label for="tp">ทำกำไร TP ห่าง <span class="num" id="tpv"></span></label><input type="range" id="tp" min="0.5" max="8" step="0.25" value="${R.tp}">
+    <div class="row actions"><button id="back">ย้อนกลับ</button><button class="gold" id="next">จำลองผล</button></div>`;
+  } else if(R.step===2){
+    const s=R.sim; say='จำลองจากการแกว่งล่าสุด เป็นแค่โอกาส ไม่ใช่คำทำนาย';
+    h=`<h2>3 · จำลองผล 1,500 รอบ</h2><div>ถึง TP ก่อน <span class="num">${Math.round(s.tp*100)}%</span> · โดน SL ก่อน <span class="num">${Math.round(s.sl*100)}%</span> · ที่เหลือหมดเวลา</div>
+    <div class="bar" style="margin:6px 0"><span style="width:${s.tp/(s.tp+s.sl||1)*100}%"></span></div>
+    <div class="dim">ไม่รวมข่าว ราคากระโดด และค่าถือข้ามคืน</div><div>ค่าคาดหวังต่อไม้ <span class="num">${s.avg>=0?'+':''}${s.avg.toFixed(2)}R</span></div>
+    <div class="row actions"><button id="back">ปรับ SL/TP</button><button class="gold" id="next">คำนวณขนาดไม้</button></div>`;
+  } else if(R.step===3){
+    say='เงินที่ยอมเสีย หารด้วยค่าเสียต่อหน่วย ได้ขนาดไม้';
+    h=`<h2>4 · ขนาดไม้ (${K.unit})</h2><div class="calc">พอร์ต <span class="num">${money(G.eq)}</span> · ยอมเสียไม่เกิน 1% ต่อไม้<br>ถ้าโดน SL แต่ละ 1 ${K.unit} เสีย <span class="num">${money(perUnit())}</span> <span class="dim">(รวมค่าธรรมเนียม · ${K.one})</span>${K.cash?`<br><span class="dim">ซื้อด้วยเงินสดได้สูงสุด ${fmtLot(maxLot())} หุ้น</span>`:''}</div>
+    <div class="size"><button id="minus" aria-label="ลด">−</button><input type="number" id="lot" inputmode="decimal" min="0" max="${K.max}" step="${K.step}" value="${R.lot||''}" placeholder="ใส่ขนาด" aria-label="ขนาดไม้"><button id="plus" aria-label="เพิ่ม">+</button></div>
+    <div id="live" class="dim" style="margin:6px 0"></div>
+    <div class="row actions"><button id="back">ย้อนกลับ</button><button class="gold" id="next">ตรวจความเสี่ยง</button></div>`;
+  } else if(R.step===4){
+    const l=levels(); say='ด่านสุดท้าย ถามตัวเองก่อน ถ้าไม่มั่นใจให้ยกเลิก';
+    h=`<h2>5 · ตรวจความเสี่ยง</h2><ul><li>คำสั่ง <b>${R.side==='buy'?'ซื้อ':'ขาย'} ${fmtLot(R.lot)} ${K.unit}</b></li><li>ถ้าโดน SL เสีย <b class="num">${money(riskUsd())}</b> (${(riskUsd()/G.eq*100).toFixed(2)}%)</li><li>SL ห่าง ${K.dist(Math.abs(R.entry-l.sl))} · TP ห่าง ${K.dist(Math.abs(l.tp-R.entry))}</li><li>กำไรสุทธิต่อความเสี่ยง ${rrNow().toFixed(2)} เท่า</li></ul>
+    <div class="calc">❓ แนวโน้มชัดจริงไหม<br>❓ SL พ้นจุดแกว่งล่าสุดแล้วหรือยัง<br>❓ กำลังรีบเอาคืนอยู่หรือเปล่า<br><span class="dim">เฉลยหลังจบไม้ · ถึงหน้านี้แล้วแก้คำตอบไม่ได้</span></div>
+    <div class="row actions"><button id="wait">ยกเลิก ไม่เทรด</button><button class="${R.side==='buy'?'buy':'sell'}" id="go">ส่งคำสั่ง</button></div>`;
+  } else if(R.step===5){
+    say=R.side?'ใจเย็น ๆ ตามแผนที่วางไว้':'นั่งดูเฉย ๆ ก็เป็นฝีมือ';
+    h=`<h2>${R.side?'ถือไม้อยู่...':'นั่งดูตลาด...'}</h2><div id="live" aria-live="off"></div><div id="ev"></div>`;
+  } else {
+    const r=R.result, end=G.n+1>=ROUNDS||G.eq<=stopAt();
+    say=lesson();
+    h=`<h2>${R.side?r.why+' · <span style="color:'+(r.pnl>=0?'#7ee2a8':'#ff8f9a')+'">'+(r.pnl>=0?'+':'')+money(r.pnl)+'</span>':'คุณเลือกรอ'}</h2>
+    <div class="result"><div class="ring" style="--p:${R.score};--c:${R.score>=80?'#35d08a':R.score>=50?'#f0a33a':'#ff5f6d'}"><b>${R.score}</b></div><div>คะแนนวินัยไม้นี้<br>สภาพตลาดคือ <b class="num">${TYPE[R.type]}</b></div></div>
+    ${R.side?`<ul>${(R.list||[]).map(li).join('')}${r.swap?`<li>🌙 ${id==='crypto'?'ค่า Funding':'ค่าสวอปคืนวันพุธ'} ${money(r.swap)}</li>`:''}</ul>`:''}
+    ${R.mind&&R.mind.length?`<h3>ใจระหว่างถือไม้</h3><ul>${R.mind.map(m=>`<li>${m.bad?'⚠️':'✅'} ${m.t}</li>`).join('')}</ul>`:''}<div class="xpgain">+${R.xp} XP${R.levelUp?` · 🎉 เลื่อนขั้นเป็น <b>${R.levelUp}</b>`:''}</div>${xpBar()}
+    <div class="row actions"><button class="gold" id="next">${end?'สรุปผลสัปดาห์':'ไม้ต่อไป →'}</button></div>`;
+  }
+  $('say').textContent=say; P.innerHTML=h; wire(); if(R.step===5)livePanel();
+}
+function wire(){
+  const on=(i,f)=>{const e=$(i);if(e)e.onclick=()=>{beep(520,.05);f()}};
+  const go=s=>{R.step=s;render()};
+  on('buy',()=>{R.side='buy';go(1)}); on('sell',()=>{R.side='sell';go(1)}); on('wait',skip); on('go',order);
+  on('back',()=>{if(R.step===1)R.side=null;go(R.step-1)});
+  const clean=v=>+Math.min(maxLot(),Math.max(0,Math.round((+v||0)/K.step)*K.step)).toFixed(K.sd);
+  const live=()=>{if($('live'))$('live').innerHTML=lv!=='easy'?'คิดให้เรียบร้อย กดตรวจแล้วแก้ไม่ได้':R.lot?`ถ้าโดน SL เสีย <span class="num">${money(riskUsd())}</span> = ${(riskUsd()/G.eq*100).toFixed(2)}%`:'ใส่ขนาดแล้วจะเห็นเงินที่เสี่ยง'};
+  if($('lot')){
+    const set=v=>{R.lot=clean(v);$('lot').value=R.lot||'';live()};
+    $('lot').oninput=e=>{R.lot=clean(e.target.value);live()}; $('lot').onchange=e=>set(e.target.value);
+    on('minus',()=>set(R.lot-K.step)); on('plus',()=>set(R.lot+K.step)); live();
+  }
+  on('next',()=>{
+    if(R.step===1){R.sim=simulate();go(2)}
+    else if(R.step===2)go(3);
+    else if(R.step===3){
+      if(!R.lot){$('say').textContent='ใส่ขนาดไม้ก่อนนะ';$('lot').focus();return}
+      go(4);
+    }
+    else if(G.n+1>=ROUNDS||G.eq<=stopAt())summary();
+    else{G.n++;nextRound()}
+  });
+  if($('sl')){
+    const show=()=>{const a=levels();$('slv').textContent=`${K.dist(Math.abs(R.entry-a.sl))} (${R.sl} ATR)`;$('tpv').textContent=`${K.dist(Math.abs(a.tp-R.entry))} (${R.tp} ATR)`;draw()};
+    // เปลี่ยน SL แล้วต้องคิดขนาดใหม่
+    $('sl').oninput=e=>{R.sl=+e.target.value;R.lot=0;show()}; $('tp').oninput=e=>{R.tp=+e.target.value;show()}; show();
+  }
+}
+
+/* ---------- สรุปสัปดาห์ ---------- */
+function summary(){
+  const avg=Math.round(G.scores.reduce((a,b)=>a+b)/G.scores.length), stopped=G.eq<=stopAt();
+  let grade=stopped?'C':avg>=88?'S':avg>=75?'A':avg>=60?'B':'C';
+  if((lv==='easy'||G.trades<3)&&(grade==='S'||grade==='A'))grade='B';
+  let full=stopped?Math.min(59,Math.round(avg*G.scores.length/ROUNDS)):avg; if(lv==='easy'||G.trades<3)full=Math.min(full,74);
+  const best=Math.max(full,bestOf(id)); store('sloth-best-'+id,best);
+  const count={};G.log.forEach(r=>r.fails.forEach(k=>count[k]=(count[k]||0)+1));
+  const top=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  mood=grade==='S'||grade==='A'?'happy':'sleep'; if(mood==='happy')jingle([...K.tune,1047]);
+  $('news').style.display='none'; $('steps').innerHTML='';
+  $('say').textContent=stopped?'ขาดทุนถึงเพดานแล้ว พักก่อน ตลาดยังอยู่ที่เดิม':avg>=75?'ใจเย็นแบบสลอธตัวจริง':'ลองอีกสัปดาห์ เน้นข้อที่พลาดบ่อย';
+  $('panel').innerHTML=`<h1>${stopped?'โดนพักพอร์ต':'จบสัปดาห์'} · เกรด ${grade}</h1>
+  <ul><li>ระดับ${LEVELS[lv].n} · คะแนนวินัยเฉลี่ย <b class="num">${avg}</b></li><li>พอร์ตจบที่ <b class="num">${money(G.eq)}</b></li>
+  <li>เข้าเทรด ${G.trades} ไม้ ชนะ ${G.wins} · เลือกรอ ${G.waits} ครั้ง (ถูกจังหวะ ${G.goodWaits})</li></ul>
+  <h2>ภารกิจ</h2><ul>${missions().map(([t,ok])=>`<li>${ok?'🏅':'⬜'} ${t}</li>`).join('')}</ul>
+  <h2>พลาดบ่อยที่สุด</h2><ul>${top.length?top.map(([k,n])=>`<li>⚠️ ${FAIL[k]} · <b>${n}</b> ครั้ง</li>`).join(''):'<li>✅ ไม่มีข้อผิดพลาดเลย</li>'}</ul>
+  <h2>ย้อนดูรายไม้</h2><div class="rounds">${G.log.map((r,i)=>`<button data-r="${i}">${i+1} ${r.fails.length?'⚠️':'✅'}<br>${r.score}</button>`).join('')}</div>
+  <div id="rev"></div>
+  <button class="gold" id="again" style="width:100%">เล่นสนามนี้อีกรอบ</button><button id="other" style="width:100%;margin-top:6px">เลือกสนามอื่น</button>`;
+  const win=G.bossHp<=0&&!stopped;
+  if(win){try{localStorage.setItem('sloth-boss-'+id,'1');if(!G.paid)localStorage.setItem('sloth-xp',getXp()+100);G.paid=true}catch(e){}}
+  $('panel').insertAdjacentHTML('afterbegin',`<div class="verdict ${win?'win':''}">${win?'🏆 ชนะ'+K.boss.n+' · โบนัส +100 XP':'👹 '+K.boss.n+' เหลือพลัง '+G.bossHp+' เทรดให้มีวินัยเพื่อโค่นมัน'}</div>`);
+  $('panel').querySelector('h1').insertAdjacentHTML('afterend',weekReport()); bossFinale(win); $('again').onclick=newGame; $('other').onclick=intro;
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+    R=G.log[+b.dataset.r]; draw(); beep(520,.05);
+    $('rev').innerHTML=`<div class="calc"><b>ไม้ ${+b.dataset.r+1} · ${TYPE[R.type]}</b> · ${R.side?(R.side==='buy'?'ซื้อ':'ขาย')+' · '+R.result.why+' · '+money(R.result.pnl):'เลือกรอ'}<br>${R.fails.length?R.fails.map(k=>'⚠️ '+FAIL[k]).join('<br>'):'✅ ทำตามกระบวนการครบ'}<br><span class="dim">${lesson()}</span></div>`;
+    cv.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
+  });
+  window.scrollTo(0,0);
+}
+
+/* ---------- เลือกสนาม ---------- */
+const starsOf=v=>'★'.repeat(v>=88?3:v>=75?2:v>=60?1:0).padEnd(3,'☆');
+const gradeOf=v=>!v?'ยังไม่เล่น':v>=88?'เกรด S':v>=75?'เกรด A':v>=60?'เกรด B':'เกรด C';
+const crowned=()=>Object.keys(M).every(k=>bestOf(k)>=75);
+function preview(k){id=k;K=M[k];document.documentElement.style.setProperty('--acc',K.acc);R=makeRound('up');R.step=-1;R.cost=K.cost(R.entry)}
+function intro(){
+  G=null; preview(id); crown=crowned(); hud(); bossBar(); stepsBar(); mapOn=true; walk=null; FX=null; drawMap(0); mood='idle'; $('news').style.display='none';
+  $('say').textContent=crown?'ครบทั้ง 5 สนามระดับ A ขึ้นไป คุณคือสลอธตัวจริง':'สวัสดี เราคือสลอธ เราไม่รีบ เลือกสนามที่อยากฝึกได้เลย';
+  $('panel').innerHTML=`<h1>เลือกสนาม</h1>${xpBar()}<div>สนามละ 10 ไม้ ไม้สุดท้ายเจอบอส คะแนนมาจาก<b>วินัย</b></div>`+
+    `<div class="cards">`+Object.entries(M).map(([k,m])=>`<button class="arena" data-k="${k}" style="--c:${m.acc}"><span class="ic">${m.ic}</span><span><b>${m.name}</b><small>${m.line}</small><span class="stars">${starsOf(bestOf(k))}</span><small>${gradeOf(bestOf(k))}</small></span></button>`).join('')+`</div>`;
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>travel(b.dataset.k));
+}
+function brief(k){
+  mapOn=false; preview(k); crown=false; hud(); draw(); jingle(K.tune); $('say').textContent='อ่านกติกาของสนามนี้ก่อนนะ ไม่ต้องรีบ';
+  $('panel').innerHTML=`<h1>${K.ic} สนาม${K.name}</h1><p>ทุน ${cash(K.start)} พอร์ตเหลือ ${cash(stopAt())} สัปดาห์นี้จบทันที</p>
+  <ul>${K.rules.map(x=>`<li>${x}</li>`).join('')}<li>👹 ไม้ที่ 10 เจอ${K.boss.n}</li></ul>
+  <div class="row">${Object.entries(LEVELS).map(([i,l])=>`<button data-lv="${i}" aria-pressed="${i===lv}">${l.n}</button>`).join('')}</div><div class="dim" id="lvd" style="margin:4px 0 8px">${LEVELS[lv].d}</div>
+  <div class="row actions"><button id="backb">เลือกสนามอื่น</button><button class="gold" id="startb">เริ่มเทรด</button></div>`;
+  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=b.dataset.lv;beep(520,.05);document.querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('lvd').textContent=LEVELS[lv].d});
+  $('startb').onclick=()=>{beep(660,.1);newGame()}; $('backb').onclick=intro; window.scrollTo(0,0);
+}
+
+/* ---------- ฉากของแต่ละสนาม ---------- */
+function scenery(W,H){
+  const poly=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.fill()};
+  const dot=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  const sky={gold:['#2b2140','#141022'],set:['#14303a','#0b1a20'],crypto:['#0d1033','#070818'],forex:['#1c1c3c','#0d1122'],us:['#24253f','#10121f']}[id];
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(id==='gold'){dot(560,80,34,'#f5cf7326');poly('#f5cf7314',[[0,H],[110,210],[190,270],[320,170],[450,280],[560,220],[W,300],[W,H]]);for(let i=0;i<6;i++)poly('#f5cf7322',[[40+i*44,H],[48+i*44,H-22],[72+i*44,H-22],[80+i*44,H]])}
+  else if(id==='set'){for(const [x,s] of [[140,1],[250,.65],[520,.8]]){poly('#5fd3a018',[[x-60*s,H],[x-34*s,H-70*s],[x-20*s,H-70*s],[x-8*s,H-150*s],[x,H-220*s],[x+8*s,H-150*s],[x+20*s,H-70*s],[x+34*s,H-70*s],[x+60*s,H]])}for(let i=0;i<9;i++){c.fillStyle='#5fd3a010';c.fillRect(300+i*46,H-60-(i*37%90),34,160)}}
+  else if(id==='crypto'){for(let i=0;i<70;i++)dot(i*137%W,i*71%(H-60),i%9?1:2,'#cfe3ff55');dot(590,84,40,'#cfe3ff22');dot(606,74,34,sky[0]);poly('#3b82e018',[[0,H],[0,300],[180,280],[360,310],[540,285],[W,305],[W,H]])}
+  else if(id==='forex'){c.strokeStyle='#9b8cff22';c.lineWidth=2;for(let i=1;i<=5;i++){c.beginPath();c.ellipse(360,210,i*32,160,0,0,7);c.stroke()}for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(360-160*Math.cos(i*.4),210+i*44);c.lineTo(360+160*Math.cos(i*.4),210+i*44);c.stroke()}c.font='bold 40px system-ui';c.fillStyle='#9b8cff20';['€','$','¥','£'].forEach((s,i)=>c.fillText(s,60+i*180,90+i%2*60))}
+  else{for(let i=0;i<18;i++){const h=60+(i*83%130),x=i*42;c.fillStyle='#8fa6ff14';c.fillRect(x,H-h,34,h);c.fillStyle='#ffd98a2a';for(let y=H-h+10;y<H-8;y+=18)if((y+i*7)%5>1)c.fillRect(x+7,y,6,7)}poly('#8fa6ff20',[[330,H],[330,130],[340,90],[343,60],[346,90],[356,130],[356,H]])}
+}
+
+/* ---------- กราฟ ---------- */
+function draw(){
+  const W=cv.width,H=cv.height,top=14,bot=H-14,right=W-94;
+  scenery(W,H);
+  const shown=R.bars.slice(0,R.shown), from=R.shown>HIST?R.shown-HIST:0; if(R.partial)shown.push(R.partial); const view=shown.slice(from);
+  const L=R.side&&R.step>=1?R.live||levels():null;
+  let lo=Math.min(...view.map(b=>b.l)), hi=Math.max(...view.map(b=>b.h));
+  if(L){lo=Math.min(lo,L.sl,L.tp);hi=Math.max(hi,L.sl,L.tp)}
+  const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+  const y=v=>bot-(v-lo)/(hi-lo)*(bot-top), step=right/(HIST+(R.shown>HIST?2:14)), x=i=>(i-from+.5)*step;
+  c.font='12px system-ui';c.textAlign='left';c.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;c.strokeStyle='#ffffff10';c.beginPath();c.moveTo(0,y(v));c.lineTo(right,y(v));c.stroke();c.fillStyle='#8f9db3';c.fillText(v.toFixed(K.dec),right+8,y(v)+4)}
+  const line=(v,col,label,dash)=>{c.strokeStyle=col;c.lineWidth=1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(0,y(v));c.lineTo(right,y(v));c.stroke();c.setLineDash([]);if(label){c.fillStyle=col;c.fillRect(right,y(v)-9,94,18);c.fillStyle='#08101c';c.font='bold 12px system-ui';c.fillText(label+' '+v.toFixed(K.dec),right+4,y(v)+4)}};
+  if(lv!=='hard'){
+    const old=R.bars.slice(HIST-45,HIST-4);
+    [[Math.max(...old.map(b=>b.h)),'แนวต้าน'],[Math.min(...old.map(b=>b.l)),'แนวรับ']].forEach(([v,t])=>{if(v>lo&&v<hi){line(v,'#c9b6ff66','',[2,5]);c.fillStyle='#c9b6ff';c.font='11px system-ui';c.fillText(t,6,y(v)-4)}});
+  }
+  view.forEach((b,i)=>{const X=x(i+from),up=b.c>=b.o;c.fillStyle=c.strokeStyle=up?'#35d08a':'#ff5f6d';c.lineWidth=1;c.beginPath();c.moveTo(X,y(b.h));c.lineTo(X,y(b.l));c.stroke();c.fillRect(X-step*.34,y(Math.max(b.o,b.c)),step*.68,Math.max(1.5,Math.abs(y(b.o)-y(b.c))))});
+  if(lv!=='hard')[[20,'#59c7ff'],[50,'#ffb155']].forEach(([n,col])=>{const e=ema(shown,n);c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let i=from;i<shown.length;i++)i>from?c.lineTo(x(i),y(e[i])):c.moveTo(x(i),y(e[i]));c.stroke()});
+  if(L){
+    const k=R.bars.slice(HIST-8,HIST);
+    if(R.step<5&&lv!=='hard')line(R.side==='buy'?Math.min(...k.map(b=>b.l)):Math.max(...k.map(b=>b.h)),'#9aa6b8','',[5,5]);
+    c.fillStyle='#35d08a18';c.fillRect(x(HIST-1),Math.min(y(R.entry),y(L.tp)),right-x(HIST-1),Math.abs(y(L.tp)-y(R.entry)));
+    c.fillStyle='#ff5f6d18';c.fillRect(x(HIST-1),Math.min(y(R.entry),y(L.sl)),right-x(HIST-1),Math.abs(y(L.sl)-y(R.entry)));
+    line(R.entry,'#f5cf73','เข้า');line(L.tp,'#35d08a','TP');line(L.sl,'#ff5f6d','SL');
+  } else line(shown[shown.length-1].c,'#f5cf73',K.tag,[3,4]);
+  coachDraw(x,y,right);
+}
+
+/* ---------- สลอธและบอส ---------- */
+function shapes(m){
+  return{
+    el:(x,y,rx,ry,col,rot)=>{m.fillStyle=col;m.beginPath();m.ellipse(x,y,rx,ry,rot||0,0,7);m.fill()},
+    arc:(x,y,r,a,b,w,col)=>{m.strokeStyle=col;m.lineWidth=w;m.lineCap='round';m.beginPath();m.arc(x,y,r,a,b);m.stroke()},
+    poly:(col,pts)=>{m.fillStyle=col;m.beginPath();pts.forEach(([x,y],i)=>i?m.lineTo(x,y):m.moveTo(x,y));m.fill()}
+  };
+}
+function sloth(t){
+  const m=mc,{el,arc,poly}=shapes(m); m.clearRect(0,0,184,184); m.save();
+  const sway=calm?0:Math.sin(t/900)*.07, hop=!calm&&mood==='happy'?-Math.abs(Math.sin(t/160))*7:0;
+  m.strokeStyle='#6b4a2b';m.lineWidth=13;m.lineCap='round';m.beginPath();m.moveTo(4,22);m.quadraticCurveTo(90,8,180,26);m.stroke();
+  el(160,12,13,6,'#4caf6a',-.5);el(22,10,12,6,'#3d9a5a',.6);
+  m.translate(92,18+hop);m.rotate(sway);
+  for(const s of[-1,1]){
+    // ดีใจ: ปล่อยมือข้างหนึ่งโบก
+    const wave=mood==='happy'&&s>0, hx=wave?62+(calm?0:Math.sin(t/110)*8):40, hy=wave?36:4;
+    m.strokeStyle='#8d6b4a';m.lineWidth=17;m.beginPath();m.moveTo(s*30,86);m.quadraticCurveTo(s*56,wave?80:46,s*hx,hy);m.stroke();for(let i=-1;i<2;i++)arc(s*hx+i*5,hy-2,6,3.5,6,2.5,'#f1e2c6')}
+  el(0,108,40,45,'#8d6b4a');el(0,118,25,29,'#b3916c');
+  el(0,64,39,34,'#8d6b4a');el(0,68,31,26,'#f1e2c6');
+  for(const s of[-1,1]){
+    el(s*15,64,13,8,'#5b3f29',s*.45);
+    if(mood==='sleep')arc(s*13,63,5,.3,2.8,2.5,'#1d120a');
+    else if(mood==='happy')arc(s*13,66,5,3.5,5.9,2.5,'#fff');
+    else{const blink=!calm&&t%3800<130;el(s*13,64,4.5,blink?1:mood==='worry'?6:4.5,'#140c06');if(!blink)el(s*13-1.5,62,1.6,1.6,'#fff')}
+  }
+  el(0,74,7,5,'#3a2718');
+  if(mood==='worry'){arc(0,90,7,4,5.4,2.5,'#3a2718');el(30,48,4,6,'#7fd0ff')}
+  else arc(0,77,mood==='happy'?11:8,.5,2.65,2.5,'#3a2718');
+  if(mood==='sleep'){m.fillStyle='#cfe3ff';m.font='bold 17px system-ui';m.fillText('z',40,46-(calm?0:t/120%10));m.font='bold 12px system-ui';m.fillText('z',52,32)}
+  // เครื่องแต่งกายประจำสนาม
+  if(crown)poly('#f5cf73',[[-20,36],[-24,16],[-9,27],[0,12],[9,27],[24,16],[20,36]]);
+  else if(id==='gold'){arc(0,45,22,3.14,6.28,13,'#f2b63a');el(0,45,32,5,'#d99a22');el(0,30,7,7,'#fff6c4')}
+  else if(id==='set'){poly('#d8b46a',[[-42,44],[0,14],[42,44]]);el(0,44,42,5,'#b8924a')}
+  else if(id==='crypto'){arc(0,66,46,0,6.29,4,'#9fd0ffaa');arc(0,66,38,3.7,4.6,3,'#ffffffaa');el(0,18,5,5,'#ff5f6d')}
+  else if(id==='forex'){arc(0,64,40,3.5,5.93,6,'#9b59d0');el(-37,66,8,13,'#9b59d0');el(37,66,8,13,'#9b59d0')}
+  else{el(0,38,30,6,'#1b1f2e');m.fillStyle='#1b1f2e';m.fillRect(-18,12,36,27);m.fillStyle='#e8503a';m.fillRect(-18,30,36,6)}
+  m.restore();
+}
+function boss(t){
+  const m=bc,{el,arc,poly}=shapes(m), col=K.boss.c; m.clearRect(0,0,128,128); m.save();
+  m.translate(64,68+(calm?0:Math.sin(t/220)*4));
+  if(id==='gold'){poly('#ffb02e',[[-38,0],[-46,-44],[-20,-26],[0,-56],[20,-26],[46,-44],[38,0]]);el(0,8,40,40,col)}
+  else if(id==='set'){poly('#f2e6c8',[[-30,-28],[-46,-56],[-14,-38]]);poly('#f2e6c8',[[30,-28],[46,-56],[14,-38]]);el(0,4,42,42,col);for(const s of[-1,1])poly('#fff',[[s*8,28],[s*20,28],[s*14,44]])}
+  else if(id==='crypto'){el(-4,4,50,36,col);poly(col,[[36,0],[60,-30],[52,8],[62,30]]);el(-6,26,36,12,'#bfe0ff');arc(-14,-40,9,3.4,5.2,4,'#bfe0ff');arc(4,-40,9,4.2,6,4,'#bfe0ff')}
+  else if(id==='forex'){poly('#6d3aa0',[[-22,-20],[-58,-48],[-48,8]]);poly('#6d3aa0',[[22,-20],[58,-48],[48,8]]);el(0,4,36,40,col);el(0,24,22,15,'#c9a0f0');el(-7,22,3,3,'#3a1a55');el(7,22,3,3,'#3a1a55')}
+  else{el(0,-6,38,40,col);poly(col,[[-38,-6],[-38,48],[-24,34],[-12,48],[0,34],[12,48],[24,34],[38,48],[38,-6]])}
+  for(const s of[-1,1]){el(s*13,-4,8,9,'#fff');el(s*12,-2,4,5,'#1a0b0b');m.strokeStyle='#1a0b0b';m.lineWidth=4;m.beginPath();m.moveTo(s*24,-22);m.lineTo(s*5,-13);m.stroke()}
+  arc(0,id==='forex'?12:22,10,3.6,5.8,3,'#1a0b0b');
+  m.restore();
+}
+/* ---------- แผนที่โลก และฉากสู้บอส ---------- */
+const BOSS_HP=80, NODES={gold:[88,268],set:[222,132],crypto:[362,274],forex:[500,126],us:[630,256]};
+let mapOn=false, FX=null, walk=null;
+const beaten=k=>{try{return !!localStorage.getItem('sloth-boss-'+k)}catch(e){return false}};
+function txt(t,x,y,size,col,weight){c.font=`${weight||'bold'} ${size}px system-ui,"Leelawadee UI",sans-serif`;c.textAlign='center';c.lineWidth=Math.max(3,size/6);c.strokeStyle='#08101ccc';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
+function drawMap(t){
+  const W=cv.width,H=cv.height,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17305a');g.addColorStop(1,'#0a1830');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='#8fc4ff22';c.lineWidth=2;for(let i=0;i<22;i++){const x=(i*173+(calm?0:t/60))%(W+40)-20,y=30+i*97%(H-50);c.beginPath();c.arc(x,y,9,.2,2.9);c.stroke()}
+  const keys=Object.keys(NODES);
+  c.strokeStyle='#f5cf7388';c.lineWidth=5;c.setLineDash([10,10]);c.lineDashOffset=calm?0:-t/60;c.beginPath();keys.forEach((k,i)=>i?c.lineTo(...NODES[k]):c.moveTo(...NODES[k]));c.stroke();c.setLineDash([]);
+  for(const k of keys){
+    const [x,y]=NODES[k],m=M[k],b=calm?0:Math.sin(t/600+x)*3;
+    const oval=(dy,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y+dy+b,rx,ry,0,0,7);c.fill()};
+    oval(26,62,24,'#00000055');oval(16,64,28,'#6b4a2b');oval(6,66,27,'#3f8f5a');oval(2,56,20,'#57b173');
+    for(const dx of[-44,40]){c.fillStyle='#2f6f45';c.beginPath();c.moveTo(x+dx-12,y+b+6);c.lineTo(x+dx,y+b-26);c.lineTo(x+dx+12,y+b+6);c.fill()}
+    c.font='40px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText(m.ic,x,y+b+4);
+    txt(m.name,x,y+b+60,23,'#fff');txt(starsOf(bestOf(k)),x,y+b+85,22,m.acc);
+    if(beaten(k)){c.fillStyle='#ddd';c.fillRect(x+22,y+b-52,4,40);c.fillStyle='#ff5f6d';c.beginPath();c.moveTo(x+26,y+b-52);c.lineTo(x+52,y+b-43);c.lineTo(x+26,y+b-34);c.fill()}
+  }
+  let [sx,sy]=NODES[id];
+  if(walk){const p=Math.min(1,(performance.now()-walk.t0)/650),[ax,ay]=NODES[walk.from],[bx,by]=NODES[walk.to];sx=ax+(bx-ax)*p;sy=ay+(by-ay)*p-Math.sin(p*Math.PI)*46;if(p>=1){const k=walk.to;walk=null;brief(k);return}}
+  c.drawImage(mc.canvas,sx-42,sy-100,84,84);
+  txt('แตะเกาะเพื่อออกเดินทาง',W/2,34,22,'#ffe9b0');
+}
+function travel(k){
+  beep(660,.1);
+  if(!mapOn||calm||k===id){walk=null;return brief(k)}
+  walk={from:id,to:k,t0:performance.now()};
+}
+cv.addEventListener('click',e=>{
+  if(FX){const f=FX;FX=null;draw();f.done&&f.done();return}
+  if(!mapOn||walk)return;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+  const k=Object.keys(NODES).find(k=>Math.hypot(x-NODES[k][0],y-NODES[k][1]-20)<80);
+  if(k)travel(k);
+});
+function scene(dur,fn,done){if(calm)return;FX={t0:performance.now(),dur,fn,done,me:R}}
+function actors(t){boss(t);sloth(t)}
+function bossIntro(){
+  scene(2600,(p,t)=>{
+    const W=cv.width,H=cv.height,a=Math.min(1,p*5);actors(t);
+    c.fillStyle=`rgba(12,4,10,${.82*a})`;c.fillRect(0,0,W,H);
+    const z=Math.min(1,p*2.4),size=210*(z<1?z*z*1.2:1),jx=p>.4&&p<.55?Math.sin(t/18)*7:0;
+    c.drawImage(bc.canvas,W*.66-size/2+jx,H/2-size/2-16,size,size);
+    c.drawImage(mc.canvas,W*.08,H-190,170,170);
+    txt('ด่านบอส',W*.3,80,30,'#ff8f9a');txt(K.boss.n,W*.3,130,46,'#fff');
+    if(p>.45)txt('แตะเพื่อข้าม',W*.5,H-18,18,'#ffffffaa','normal');
+  });
+}
+function bossHit(dmg){
+  if(!dmg)return;
+  scene(1500,(p,t)=>{
+    const W=cv.width,H=cv.height;mood=dmg>0?'happy':'worry';actors(t);
+    c.fillStyle='rgba(8,12,24,.72)';c.fillRect(0,0,W,H);
+    const bx=W-200,hit=p>.55&&p<.75,sh=hit&&dmg>0?Math.sin(t/16)*10:0;
+    c.drawImage(mc.canvas,40,H-220,180,180);c.drawImage(bc.canvas,bx+sh,70,160,160);
+    if(dmg>0){
+      if(p<.55){const q=p/.55,x=190+(bx-130)*q,y=H-150-150*q-Math.sin(q*Math.PI)*60;c.save();c.translate(x,y);c.rotate(q*14);c.fillStyle='#7ee28a';c.beginPath();c.ellipse(0,0,26,11,0,0,7);c.fill();c.restore()}
+      else{for(let i=0;i<10;i++){const a=i*.63,r=(p-.55)*220;c.fillStyle='#ffd76a';c.fillRect(bx+80+Math.cos(a)*r,150+Math.sin(a)*r,7,7)}txt('-'+dmg,bx+80,80-(p-.55)*50,54,'#ffd76a')}
+      txt('วินัยคืออาวุธ!',W*.34,66,28,'#9ff0b8');
+    } else {txt('บอสฟื้นพลัง +'+(-dmg),bx+60,56,32,'#ff8f9a');txt('ใจไม่นิ่ง บอสได้ใจ',W*.32,100,24,'#ffc0c6')}
+  });
+  if(dmg>0)[0,1,2].forEach(i=>beep(520+i*180,.08,.75+i*.07));else beep(120,.3,.2,'sawtooth');
+}
+function bossFinale(win){
+  scene(3200,(p,t)=>{
+    const W=cv.width,H=cv.height;mood=win?'happy':'worry';actors(t);
+    c.fillStyle='rgba(8,10,22,.86)';c.fillRect(0,0,W,H);
+    c.save();c.translate(W*.68,H*.46);
+    if(win){const q=Math.min(1,p*1.6);c.rotate(q*q*5);c.globalAlpha=1-q*q;c.drawImage(bc.canvas,-90,-90,180,180)}
+    else{const z=1+p*.35;c.drawImage(bc.canvas,-100*z,-100*z,200*z,200*z)}
+    c.restore();
+    c.drawImage(mc.canvas,50,H-230,200,200);
+    if(win)for(let i=0;i<40;i++){c.fillStyle=['#f5cf73','#35d08a','#59c7ff','#ff8fb0'][i%4];c.fillRect((i*97)%W,((i*53)+t/6)%H,7,11)}
+    if(p>.3){txt(win?'ชนะบอส!':'บอสยังอยู่',W*.34,90,52,win?'#ffd76a':'#ff8f9a');txt(win?K.boss.n+' พ่ายให้กับความใจเย็น':'ฝึกวินัยแล้วกลับมาใหม่',W*.38,134,22,'#fff','normal')}
+  });
+  if(win)jingle([523,659,784,1047,784,1047]);else jingle([220,196,165,131],'sawtooth');
+}
+function bossBar(){
+  const h=$('hud');let b=$('bbar');
+  if(!G){if(b)b.remove();return}
+  if(!b){h.insertAdjacentHTML('beforeend','<div id="bbar"></div>');b=$('bbar')}
+  b.innerHTML=`<span>👹 ${K.boss.n}</span><i><em style="width:${G.bossHp/BOSS_HP*100}%"></em></i><b>${G.bossHp}</b>`;
+}
+function bossDamage(){
+  const sc=R.score;let dmg=sc>=60?Math.round((sc-40)/5):sc<40?-6:0;
+  const floor=G.n+1<ROUNDS?5:0, before=G.bossHp;
+  G.bossHp=Math.max(floor,Math.min(BOSS_HP,G.bossHp-dmg));
+  return before-G.bossHp;
+}
+/* ---------- ครูสอนบนกราฟ รายงานนิสัย และเพลง ---------- */
+function coachDraw(x,y,right){
+  if(R.step!==6)return;
+  const side=trendSide(), H=cv.height, cy=v=>Math.max(16,Math.min(H-16,y(v))), x0=x(HIST-1);
+  const tag=(t,px,py,col)=>{c.font='bold 17px system-ui,"Leelawadee UI",sans-serif';const w=c.measureText(t).width+14;px=Math.max(4,Math.min(right-w-4,px));c.fillStyle='#08101ce6';c.fillRect(px,py-16,w,24);c.fillStyle=col;c.textAlign='left';c.fillText(t,px+7,py+2)};
+  c.save();
+  if(R.type==='news'){c.setLineDash([6,5]);c.strokeStyle='#ff8f9a';c.lineWidth=3;c.beginPath();c.moveTo(x0,10);c.lineTo(x0,H-10);c.stroke();tag('ข่าวใหญ่: ยืนดูเฉย ๆ คือคำตอบ',x0-280,34,'#ff8f9a')}
+  else if(side){
+    const d=side==='buy'?1:-1, k=R.bars.slice(HIST-8,HIST), swing=d>0?Math.min(...k.map(b=>b.l)):Math.max(...k.map(b=>b.h));
+    const entry=R.bars[HIST-1].c, sl=swing-d*atr()*.3, tp=entry+d*Math.abs(entry-sl)*1.8;
+    const a=HIST-30;c.strokeStyle='#ffe27a';c.lineWidth=5;c.beginPath();c.moveTo(x(a),cy(R.bars[a].c));c.lineTo(x0,cy(entry));c.stroke();
+    const ang=Math.atan2(cy(entry)-cy(R.bars[a].c),x0-x(a));c.fillStyle='#ffe27a';c.beginPath();c.moveTo(x0+Math.cos(ang)*14,cy(entry)+Math.sin(ang)*14);c.lineTo(x0+Math.cos(ang+2.5)*14,cy(entry)+Math.sin(ang+2.5)*14);c.lineTo(x0+Math.cos(ang-2.5)*14,cy(entry)+Math.sin(ang-2.5)*14);c.fill();
+    const j=HIST-8+k.findIndex(b=>(d>0?b.l:b.h)===swing);
+    c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(x(j),cy(swing),11,0,7);c.stroke();
+    c.setLineDash([9,6]);for(const[v,col]of[[sl,'#ffa0aa'],[tp,'#9ff0b8']]){c.strokeStyle=col;c.beginPath();c.moveTo(x0,cy(v));c.lineTo(right,cy(v));c.stroke()}
+    tag(d>0?'ขาขึ้น: หาจังหวะซื้อ':'ขาลง: หาจังหวะขาย',x(a),30,'#ffe27a');
+    tag('จุดแกว่ง',x(j)-70,cy(swing)+d*30,'#fff');
+    tag('SL ครู',x0+16,cy(sl),'#ffa0aa');tag('TP ครู 1.8 เท่า',x0+16,cy(tp),'#9ff0b8');
+  } else {
+    const k=R.bars.slice(HIST-30,HIST), hi=Math.max(...k.map(b=>b.h)), lo=Math.min(...k.map(b=>b.l));
+    c.setLineDash([8,6]);c.strokeStyle='#ffe27a';c.lineWidth=3;c.strokeRect(x(HIST-30),cy(hi),x0-x(HIST-30),cy(lo)-cy(hi));
+    tag('ไม่มีแนวโน้มชัด: รอ',x(HIST-30),Math.max(30,cy(hi)-8),'#ffe27a');
+  }
+  c.restore();
+}
+function weekReport(){
+  const count={};G.log.forEach(r=>(r.mind||[]).forEach(m=>count[m.k]=(count[m.k]||0)+1));
+  const types=[
+    [count.chase,'🏃 สายกลัวตกรถ','เห็นราคาวิ่งแล้วอดใจไม่ไหว ก่อนเข้าถามว่า "ถ้าไม่เห็นแท่งเมื่อกี้ เรายังจะเข้าไหม"'],
+    [count.add,'🚀 สายอัดเพิ่ม','ชอบเพิ่มเดิมพันกลางทาง กำหนดขนาดไม้ก่อนเข้า แล้วห้ามแตะ'],
+    [count.widen,'🙏 สายหวังว่าจะกลับ','ขยับ SL หนีเมื่อใกล้โดน SL คือราคาที่ตกลงกับตัวเองไว้แล้ว'],
+    [(count.cut||0)+(count.take||0),'😰 สายใจไม่ถึง','ปิดก่อนแผน ลดขนาดไม้ลงจนไม่ต้องจ้องจอ']];
+  const worst=types.filter(t=>t[0]).sort((a,b)=>b[0]-a[0])[0];
+  const who=worst||(G.goodWaits>=3?[0,'🦥 สลอธใจนิ่ง','รอเป็น ถือตามแผน นี่คือนิสัยที่ยากที่สุด รักษาไว้']:[0,'📐 นักวางแผน','ทำตามแผนได้ดี ขั้นต่อไปคือเลือกไม่เทรดเมื่อกราฟไม่ชัด']);
+  let eq=K.start;const pts=[eq,...G.log.map(r=>eq+=r.result.pnl)],lo=Math.min(...pts),hi=Math.max(...pts),sp=hi-lo||1;
+  const X=i=>10+i*(300/Math.max(1,pts.length-1)),Y=v=>80-(v-lo)/sp*68;
+  return`<div class="persona"><small>สัปดาห์นี้คุณคือ</small><b>${who[1]}</b><p>${who[2]}</p>
+  <svg viewBox="0 0 320 92" role="img" aria-label="เส้นพอร์ตตลอดสัปดาห์"><line x1="10" x2="310" y1="${Y(K.start)}" y2="${Y(K.start)}" stroke="#ffffff44" stroke-dasharray="4 4"/><polyline fill="none" stroke="${eq>=K.start?'#35d08a':'#ff5f6d'}" stroke-width="3" points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${pts.slice(1).map((v,i)=>`<circle cx="${X(i+1)}" cy="${Y(v)}" r="4" fill="${G.log[i].score>=70?'#f5cf73':'#ff5f6d'}"/>`).join('')}</svg>
+  <small>จุดสีทองคือไม้ที่มีวินัย จุดแดงคือไม้ที่พลาด</small></div>`;
+}
+let musicOn=true, beatNo=0;
+try{musicOn=localStorage.getItem('sloth-music')!=='0'}catch(e){}
+function musicTick(){
+  if(muted||!musicOn||!AC||document.hidden)return;
+  const boss=G&&R.type==='news', hold=G&&R.step===5, scale=boss?[0,1,5,6,7]:[0,2,4,7,9], root=boss?110:{gold:196,set:220,crypto:174.6,forex:207.6,us:233}[id];
+  const note=n=>root*2**(scale[n%5]/12+Math.floor(n/5));
+  const i=beatNo++, soft=(f,d,v,type)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)};
+  if(i%8===0)soft(note(0)/2,1.6,.035,'sine');
+  if(i%8===4)soft(note(3)/2,1.2,.025,'sine');
+  const tune=[5,null,7,8,null,7,6,null,9,null,8,7,null,6,5,null][i%16];
+  if(tune!==null&&(boss||hold||i%32<24))soft(note(tune),boss?.22:.5,.018,'triangle');
+  if((boss||hold)&&i%2===0)soft(boss?70:90,.09,.04,'sine');
+}
+setInterval(musicTick,300);
+addEventListener('pointerdown',()=>{try{AC=AC||new AudioContext();AC.resume()}catch(e){}});
+document.querySelector('#help').insertAdjacentHTML('afterbegin','<p><button type="button" id="musicb"></button></p>');
+const musicLabel=()=>$('musicb').textContent='🎵 เพลงประกอบ: '+(musicOn?'เปิด':'ปิด');
+musicLabel();
+$('musicb').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('sloth-music',musicOn?'1':'0')}catch(e){}musicLabel()};
+(function loop(t){sloth(t||0);
+  if(mapOn)drawMap(t||0);
+  if(FX){if(FX.me!==R){FX=null}else{const p=Math.max(0,Math.min(1,(performance.now()-FX.t0)/FX.dur));draw();FX.fn(p,t||0);if(p>=1){const f=FX;FX=null;draw();f.done&&f.done()}}}if($('news').style.display!=='none')boss(t||0);requestAnimationFrame(loop)})();
+intro(); brief('set');
+</script>
+<style id="sloth-live">
+.xp{margin:8px 0}.xp div{display:flex;justify-content:space-between;font-size:14px}.xp i,.event i{display:block;height:8px;border-radius:6px;background:#ffffff1c;overflow:hidden;margin-top:4px}.xp em{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#fff3c0)}
+.xpgain{margin-top:8px;font-weight:700;color:var(--acc)}
+.pl{font-size:36px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.pl.up{color:#7ee2a8}.pl.down{color:#ff8f9a}
+.track{position:relative;height:12px;border-radius:8px;background:linear-gradient(90deg,#ff5f6d,#35405c 35%,#35405c 65%,#35d08a);margin:14px 14px 4px}
+.track i{position:absolute;top:-10px;transform:translateX(-50%);font-style:normal;font-size:24px;transition:left .12s linear}
+.ends{display:flex;justify-content:space-between;font-size:13px;opacity:.8}
+.event{margin-top:10px;border:2px solid #f5cf73;border-radius:14px;padding:12px;background:#1d1a10;animation:pop .25s ease-out}
+.event h3{color:#ffd76a;margin:0 0 4px}.event p{margin:0 0 8px}.event .opts{display:grid;gap:8px}.event em{display:block;height:100%;width:100%;background:#f5cf73}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:90;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(620deg)}}
+</style>
+<style id="sloth-world">
+#bbar{display:flex;align-items:center;gap:8px;width:100%;flex:0 0 100%;margin-top:6px;font-size:14px}#bbar i{flex:1;height:12px;border-radius:8px;background:#ffffff1c;overflow:hidden}#bbar em{display:block;height:100%;background:linear-gradient(90deg,#ff5f6d,#ffb155);transition:width .5s}
+.verdict{border:2px solid #ff8f9a;border-radius:12px;padding:10px;font-weight:700;text-align:center;margin-bottom:8px}.verdict.win{border-color:#f5cf73;color:#ffd76a}
+#c,.stage canvas{cursor:pointer}
+</style>
+<style id="sloth-teach">
+.persona{border:1px solid #ffffff22;border-radius:14px;padding:12px;margin:8px 0;text-align:center;background:#0b1220}.persona b{display:block;font-size:22px;color:var(--acc)}.persona p{margin:4px 0 8px}.persona svg{width:100%;max-width:420px}.persona small{opacity:.75}
+</style>
+</body>
+</html>

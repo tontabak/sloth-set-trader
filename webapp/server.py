@@ -4957,6 +4957,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         user, mode = self._bind_user_context()
         parsed = urlparse(self.path)
+        if parsed.path in ("/game", "/game/"):
+            html = (WEBAPP_DIR / "game.html").read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+            return
+
         if parsed.path in ("/", "/index.html"):
             html = (WEBAPP_DIR / "index.html").read_bytes()
             self.send_response(HTTPStatus.OK)

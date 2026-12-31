@@ -513,7 +513,34 @@
           </div>
           <div class="card" style="background:#041014; border:1px solid var(--border-soft); margin-top:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-light); font-size:15.5px;">🔍 สแกนหุ้นไทยแยกตามกลุ่มตลาด (คลิกแถวเพื่อสลับดูกราฟและแผนเทรดทันที)</h4>
+              <div style="width:100%; display:flex; flex-direction:column; gap:10px; margin-bottom:4px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.24);">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:13.5px; font-weight:700; color:var(--gold-light);">⭐ Watchlist ส่วนตัว (ซิงก์บัญชี):</span>
+                    <div id="personal-watchlist-chips" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span style="font-size:12.5px; color:var(--muted);">ยังไม่มีหุ้นที่ปักหมุด</span></div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <button class="btn primary" onclick="pinCurrentStock()" style="padding:5px 10px; font-size:12.5px;">📌 ปักหมุดหุ้นที่เลือก</button>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <h4 style="margin:0; color:var(--gold-light); font-size:15.5px;">🔍 สแกน &amp; กรองหุ้นไทย (Custom SET Screener)</h4>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <input id="screener-search" oninput="filterSetScanner()" placeholder="ค้นหาหุ้น / กลุ่ม..." style="padding:5px 10px; font-size:12.5px; min-width:140px;" />
+                    <select id="screener-trend" onchange="filterSetScanner()" style="padding:5px 9px; font-size:12.5px;">
+                      <option value="all">ทุกแนวโน้ม</option>
+                      <option value="bull">📈 ขาขึ้น</option>
+                      <option value="bear">📉 ขาลง</option>
+                    </select>
+                    <select id="screener-vol" onchange="filterSetScanner()" style="padding:5px 9px; font-size:12.5px;">
+                      <option value="0">ทุก Volume</option>
+                      <option value="1.2">Vol ≥ 1.2x</option>
+                      <option value="1.5">Vol ≥ 1.5x</option>
+                      <option value="2.0">Vol ≥ 2.0x</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
               <div class="row" style="gap:6px;">
                 <button class="btn primary scan-grp-btn" data-grp="all" onclick="loadSetScanner('all', this)" style="padding:5px 10px; font-size:12.5px;">⭐ หุ้นเด่นรวม</button>
                 <button class="btn scan-grp-btn" data-grp="set50" onclick="loadSetScanner('set50', this)" style="padding:5px 10px; font-size:12.5px;">🏆 SET50</button>
@@ -526,7 +553,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody id="dash-scanner-tbody" class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1251,16 +1278,16 @@
                 <div class="guide-body">
                   <ul>
                     <li><b>เหมาะกับใคร:</b> นักลงทุนที่ถือตามวัฏจักรดอกเบี้ย Fed / เงินเฟ้อ 1–4 สัปดาห์ขึ้นไป</li>
-                    <li><b>จังหวะเข้า:</b> ใช้เมนู <b>💎 Ratio / Key Levels / Flow</b> ดูการสะสมของ GLD ETF + ทิศทาง US10Y ประกอบกับกราฟ 4h/1d</li>
-                    <li><b>ข้อควรระวัง:</b> คำนึงถึงค่า Swap ข้ามคืนใน Settrade Streaming หรือเลือกถือผ่าน <code>GLD ETF</code></li>
+                    <li><b>จังหวะเข้า:</b> ใช้เมนู <b>💎 Ratio / Key Levels / Flow</b> ดูP/E, ปันผล, 52W Range + ทิศทาง ^SET.BK ประกอบกับกราฟ 4h/1d</li>
+                    <li><b>ข้อควรระวัง:</b> ตรวจสอบวันขึ้นเครื่องหมาย XD และงบไตรมาสใน <b>Settrade</b> ก่อนถือข้ามสัปดาห์</li>
                   </ul>
                 </div>
               </details>
             </div>
 
             <div class="card">
-              <h4>🪙 8. Long-Term Gold DCA (ออมหุ้น DCAระยะยาว)</h4>
-              <p class="desc"><b>สินทรัพย์:</b> หุ้นไทยไทย 96.5% / 99.99% / GLD</p>
+              <h4>💼 8. Long-Term SET DCA (ออมหุ้นไทย DCA ระยะยาว)</h4>
+              <p class="desc"><b>สินทรัพย์:</b> หุ้นปันผล SET50 / SETHD / กองทุนรวมหุ้นไทย</p>
               <div style="font-size:14px; color:#cbd5e1; line-height:1.6;">
                 • <b>ไทม์เฟรมดูจังหวะ:</b> <code>1 วัน (1d)</code><br/>
                 • <b>จุดสะสมเพิ่ม:</b> ออมสม่ำเสมอทุกเดือน หรือเพิ่มไม้เมื่อ <code>RSI(1d) &lt; 45</code> / ย่อโซน <code>Fibo 50%-61.8%</code><br/>
@@ -1281,12 +1308,12 @@
         </div>
 
         <div class="card">
-          <h3><span>📚 คัมภีร์หุ้นไทย (Gold Playbook — 4 กลยุทธ์ยอดนิยม)</span></h3>
+          <h3><span>📚 คัมภีร์หุ้นไทย (SET Playbook — 4 กลยุทธ์ยอดนิยม)</span></h3>
           <div class="grid-cards">
             <div class="card">
-              <h4>1. Asia / London Breakout (Day Trade)</h4>
-              <p class="desc"><b>เวลาทอง:</b> 14:00 – 16:30 น. (เวลาไทย)</p>
-              <div style="font-size:14px; color:#cbd5e1;">รอให้ตลาดเอเชีย (07:00-14:00) สร้างกรอบ High/Low แคบๆ แล้วรอแท่ง 5m/15m ปิดทะลุกรอบในช่วง London Open ตั้ง SL ที่ Asia Mid หรือ 1.5x ATR และเป้า 2R</div>
+              <h4>1. Morning Breakout (Day Trade รอบเช้า)</h4>
+              <p class="desc"><b>เวลาทอง:</b> 10:00 – 11:30 น. (เวลาไทย)</p>
+              <div style="font-size:14px; color:#cbd5e1;">รอให้ตลาดสร้างกรอบ Opening Range 15–30 นาทีแรก แล้วรอแท่ง 5m/15m ปิดทะลุกรอบพร้อม Volume Ratio ≥ 1.5x ตั้ง SL ที่กรอบกลาง/ATR และเป้า 2R</div>
             </div>
             <div class="card">
               <h4>2. NY Overlap &amp; News Momentum</h4>
@@ -1299,20 +1326,20 @@
               <div style="font-size:14px; color:#cbd5e1;">ดูเทรนด์ใหญ่ด้วย EMA 200 บนกราฟ 1h/4h รอราคาย่อพักตัวลงมาที่โซน Fibo 38.2%–61.8% แล้วเกิด Bullish Divergence หรือแท่งกลับตัวค่อยเข้า</div>
             </div>
             <div class="card">
-              <h4>4. Long-Term Gold DCA (ออมหุ้น DCAระยะยาว)</h4>
-              <p class="desc"><b>สินทรัพย์:</b> หุ้นไทยแท่ง 96.5% / GLD</p>
+              <h4>4. Long-Term SET DCA (ออมหุ้นไทยระยะยาว)</h4>
+              <p class="desc"><b>สินทรัพย์:</b> หุ้นปันผล SET50 / SETHD</p>
               <div style="font-size:14px; color:#cbd5e1;">ทยอยซื้อสะสมเป็นงวดเท่าๆ กันทุกเดือนเพื่อเฉลี่ยต้นทุน ลดความเสี่ยงจากการซื้อยอดดอย และถือป้องกันเงินเฟ้อระยะยาว 3–5 ปี+</div>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <h3><span>🧠 5 ข้อผิดพลาดยอดฮิตที่ทำพอร์ตทองแตก &amp; จิตวิทยาการเทรด</span></h3>
+          <h3><span>🧠 5 ข้อผิดพลาดยอดฮิตที่ทำพอร์ตหุ้นพัง &amp; จิตวิทยาการเทรด</span></h3>
           <div class="grid-cards">
             <div style="padding:12px; border-radius:10px; background:#041014; border:1px solid rgba(244,63,94,0.3); font-size:14px; line-height:1.65;">
               <b style="color:#fb7185;">1. เทรดแก้แค้น (Revenge Trading):</b> แพ้แล้วรีบเพิ่ม Lot เอาคืน → กฎเหล็ก: เสียครบ 3% ต่อวัน ให้ปิดจอทันที<br/>
-              <b style="color:#fb7185;">2. ไม่ตั้ง Stop Loss / เลื่อน SL หนี:</b> หุ้นไทยวิ่งวันละ $30–$80 ได้สบาย → ตั้ง SL ตาม ATR เสมอและห้ามเลื่อนหนี<br/>
-              <b style="color:#fb7185;">3. เข้าไม้ก่อนข่าว CPI / NFP / FOMC ออก:</b> สเปรดถ่างและสะบัดกิน SL ทั้ง 2 ฝั่ง → รอหลังข่าวออก 15 นาที
+              <b style="color:#fb7185;">2. ไม่ตั้ง Stop Loss / เลื่อน SL หนี:</b> หุ้นไทยวิ่งแรงวันละ 3–8% ได้สบาย → ตั้ง SL ตาม ATR เสมอและห้ามเลื่อนหนี<br/>
+              <b style="color:#fb7185;">3. ไล่ซื้อก่อนงบออก / ขึ้น XD:</b> ราคาอาจ Sell on Fact หรือเปิดกระโดดลง → เช็กปฏิทิน XD และงบก่อนเข้าไม้เสมอ
             </div>
             <div style="padding:12px; border-radius:10px; background:#041014; border:1px solid rgba(16,185,129,0.3); font-size:14px; line-height:1.65;">
               <b style="color:#fbbf24;">4. Overlot ช่วง Sideways (ADX &lt; 20):</b> โดนหลอก Breakout ซ้ำๆ → ลด Lot หรือรอ ADX &gt; 20 ค่อยตามเทรนด์<br/>
@@ -1353,15 +1380,15 @@
         </div>
 
         <div class="card">
-          <h3><span>📖 คำศัพท์หุ้นไทยที่ต้องรู้ (Gold Glossary)</span></h3>
+          <h3><span>📖 คำศัพท์หุ้นไทยที่ต้องรู้ (SET Glossary)</span></h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>คำศัพท์</th><th>ความหมายและการใช้งานจริง</th></tr></thead>
               <tbody>
-                <tr><td class="mono"><b>หุ้นไทย SET / PTT.BK</b></td><td>หุ้นไทย SET คือราคาหุ้นไทย Spot (Settrade Streaming) ส่วน PTT.BK คือ Gold Futures ตลาด COMEX (ราคาวิ่งสอดคล้องกัน)</td></tr>
-                <tr><td class="mono"><b>GLD ETF</b></td><td>กองทุนหุ้นไทยแท่งที่ใหญ่ที่สุดในโลก (SPDR Gold Shares) ซื้อขายในตลาดหุ้นสหรัฐฯ</td></tr>
-                <tr><td class="mono"><b>0.01 Lot (หุ้นไทย SET)</b></td><td>เท่ากับหุ้นไทย 1 ออนซ์ (ราคาขยับ $1/oz = กำไร/ขาดทุน $1) | ส่วน 1.00 Lot = 100 ออนซ์</td></tr>
-                <tr><td class="mono"><b>หุ้นไทยไทย 96.5%</b></td><td>1 บาทหุ้นไทย = 15.244 กรัม คำนวณคร่าวๆ จาก (ราคาทองโลก × USD/THB × 0.4724)</td></tr>
+                <tr><td class="mono"><b>หุ้นไทย SET / PTT.BK</b></td><td>ดัชนีตลาดหลักทรัพย์แห่งประเทศไทย (^SET.BK) และหุ้น Blue-Chip สภาพคล่องสูงสุด 50 ตัวแรก (SET50)</td></tr>
+                <tr><td class="mono"><b>GLD ETF</b></td><td>หน่วยซื้อขายมาตรฐานบนกระดานหลักของ SET คือทวีคูณของ 100 หุ้น (Board Lot)</td></tr>
+                <tr><td class="mono"><b>Board Lot (100 หุ้น)</b></td><td>ซื้อขายขั้นต่ำ 100 หุ้น หรือทวีคูณของ 100 หุ้น บนกระดานหลักตลาดหลักทรัพย์ฯ</td></tr>
+                <tr><td class="mono"><b>Tick Size (ช่วงราคา)</b></td><td>ช่วงขยับราคาขั้นต่ำของหุ้นไทยตามระดับราคา เช่น 25–100 บาท ขยับทีละ 0.25 บาท</td></tr>
                 <tr><td class="mono"><b>USD/THB &amp; US10Y (^TNX)</b></td><td>ดัชนีดอลลาร์และบอนด์ยีลด์สหรัฐฯ 10 ปี — มักวิ่งสวนทางกับราคาหุ้นไทย</td></tr>
               </tbody>
             </table>
@@ -1474,7 +1501,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1541,7 +1568,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1594,7 +1621,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1605,7 +1632,7 @@
                 <li><b>ค่า r (Pearson Correlation) มีค่าระหว่าง -1.00 ถึง +1.00:</b>
                   <code>r ≥ +0.60</code> = วิ่งตามกันแรงมาก | <code>r ≤ -0.60</code> = สวนทางกันแรงมาก | <code>-0.25 ถึง +0.25</code> = แยกทางกัน (Decoupled)</li>
                 <li><b>จับจังหวะ Macro Divergence:</b> โดยปกติหุ้นไทยจะสวนทางกับ <b>USD/THB (ดอลลาร์)</b> และ <b>US10Y (บอนด์ยีลด์)</b> (ค่า r ติดลบ) แต่หากช่วงไหน <b>USD/THB แข็งค่าแล้วหุ้นไทยไม่ยอมลง (r เปลี่ยนเป็นบวก)</b> นั่นคือสัญญาณ <b>Safe-Haven / แรงซื้อจากธนาคารกลาง</b> ที่แรงมาก — มักตามมาด้วยขาขึ้นรอบใหญ่!</li>
-                <li><b>ใช้ Silver (SI=F) และ GDX ยืนยันความน่าเชื่อถือ:</b> การเบรกเอาท์ของหุ้นไทยจะแข็งแกร่งที่สุดเมื่อ <b>Silver และหุ้นเหมืองทอง GDX มีค่า r 30 วัน ≥ +0.60</b> วิ่งหนุนไปทางเดียวกัน</li>
+                <li><b>ใช้ ^SET.BK และหุ้นนำกลุ่มยืนยันความน่าเชื่อถือ:</b> การเบรกเอาท์ของหุ้นรายตัวจะแข็งแกร่งที่สุดเมื่อ <b>^SET.BK และหุ้นใหญ่ในกลุ่มเดียวกันมีค่า r 30 วัน ≥ +0.50</b> วิ่งหนุนไปทางเดียวกัน</li>
                 <li><b>เปรียบเทียบ 30 วัน vs 90 วัน:</b> หาก <b>Corr 30 วัน</b> เปลี่ยนทิศจาก <b>Corr 90 วัน</b> แสดงว่าตลาดกำลังเปลี่ยน Regime (เปลี่ยนเจ้ามือ/เปลี่ยนธีมหลัก) ควรปรับกลยุทธ์ตามทันที</li>
               </ul>
             </div>
@@ -1682,7 +1709,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1859,7 +1886,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -2035,7 +2062,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -2155,7 +2182,7 @@
               <span>🧭 หน้าปัดเข็มวัดสัญญาณ TradingView Technical Gauge (เช็คเทียบ 1 วินาที)</span>
               <button class="btn" onclick="renderTvGauge()">🔄 รีเฟรชเข็มวัด</button>
             </h3>
-            <div id="tv-gauge-wrap" style="height:360px; border-radius:10px; overflow:hidden; border:1px solid var(--border-soft);"></div>
+            <div id="tv-gauge-wrap" style="height:360px; border-radius:10px; overflow:hidden; border:1px solid var(--border-soft); background:#041014;"></div>
           </div>
           <div class="card" style="background:#041014; border:1px solid var(--border-soft); margin-top:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
@@ -2172,7 +2199,7 @@
             <div class="table-wrap" style="max-height:280px;">
               <table>
                 <thead><tr><th>หุ้น</th><th>กลุ่ม / หมวด</th><th>ราคาล่าสุด (฿)</th><th>เปลี่ยนแปลง</th><th>Tick</th><th>Floor / Ceiling</th><th>Vol Ratio</th><th>แนวโน้ม</th></tr></thead>
-                <tbody id="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
+                <tbody class="dash-scanner-tbody"><tr><td colspan="8" style="color:var(--muted);">กำลังสแกนหุ้นไทย...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -2180,8 +2207,8 @@
             <summary>📖 วิธีใช้งานกราฟ 3 โหมด (SLOTH + R:R Box / TradingView Pro / Split-Screen) &amp; คีย์ลัด</summary>
             <div class="guide-body">
               <ul>
-                <li><b>🦥 กราฟ SLOTH (Session + R:R Box):</b> แสดงกรอบ Asia High/Low + เส้นอินดิเคเตอร์ + <b>กล่องวัดเป้า Long/Short Position (โซนเขียว TP / โซนแดง SL)</b> ทับบนกราฟให้เห็นสัดส่วน Risk:Reward ด้วยตาเปล่าทันที</li>
-                <li><b>📺 TradingView Pro:</b> กราฟจริงจาก TradingView พร้อมแถบเครื่องมือวาดเส้น Trendline, ตี Fibonacci และวัดระยะ Long/Short ครบชุด (สลับดู <code>หุ้นไทย SET</code>, <code>GC1!</code>, <code>GLD</code>, <code>XAUTHB</code> ได้)</li>
+                <li><b>🦥 กราฟ SLOTH (Session + R:R Box):</b> แสดงกรอบเช้า SET (Morning High/Low) + เส้นอินดิเคเตอร์ + <b>กล่องวัดเป้า Long/Short Position (โซนเขียว TP / โซนแดง SL)</b> ทับบนกราฟให้เห็นสัดส่วน Risk:Reward ด้วยตาเปล่าทันที</li>
+                <li><b>📺 TradingView Pro:</b> กราฟจริงจาก TradingView พร้อมแถบเครื่องมือวาดเส้น Trendline, ตี Fibonacci และวัดระยะ Long/Short ครบชุด (สลับดู <code>SET:PTT</code>, <code>SET:AOT</code>, <code>SET:DELTA</code>, <code>SET:SET</code> ได้)</li>
                 <li><b>🪟 จอคู่ Split-Screen:</b> เปิด <code>หุ้นไทย SET</code> คู่กับ <code>USD/THB</code> บนหน้าจอเดียวกัน — หาก USD/THB พุ่งทะลุแนวต้าน มักเป็นสัญญาณเตือนให้ระวังหุ้นไทยย่อตัว!</li>
                 <li><b>⌨️ คีย์ลัดมือโปร:</b> กดเลข <code>1</code> (5m), <code>2</code> (15m), <code>3</code> (1h), <code>4</code> (4h), <code>R</code> (รีเฟรชกราฟ), <code>D</code> (กลับหน้าแดชบอร์ด), <code>C</code> (เปิดหน้ากราฟ)</li>
               </ul>
@@ -2909,11 +2936,11 @@
             </div>
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
               <div style="padding:8px 10px; border-radius:9px; background:rgba(7,10,18,0.75); border:1px solid var(--border-soft);">
-                <div style="font-size:11.5px; color:var(--muted);">🪙 หุ้นไทย (PTT.BK)</div>
+                <div style="font-size:11.5px; color:var(--muted);">🇹🇭 ดัชนี SET Index</div>
                 <div class="mono" id="auth-live-gc" style="font-size:18px; font-weight:800; color:var(--gold-light);">--</div>
               </div>
               <div style="padding:8px 10px; border-radius:9px; background:rgba(7,10,18,0.75); border:1px solid var(--border-soft);">
-                <div style="font-size:11.5px; color:var(--muted);">💵 USD/THB / US10Y</div>
+                <div style="font-size:11.5px; color:var(--muted);">💵 USD/THB / S&amp;P 500</div>
                 <div class="mono" id="auth-live-macro" style="font-size:15px; font-weight:700; color:#e2e8f0;">--</div>
               </div>
               <div style="padding:8px 10px; border-radius:9px; background:rgba(7,10,18,0.75); border:1px solid var(--border-soft);">
@@ -2931,7 +2958,7 @@
               <div>📈 <b>กราฟ 3 โหมด + เข็มวัดสัญญาณ:</b> SLOTH R:R Box, TradingView Pro, จอคู่ Split-Screen</div>
               <div>⏪ <b>Bar Replay &amp; ทดสอบสูตร:</b> ฝึกเทรดทีละแท่งฟรี + Backtest 3 สูตร Pine Script</div>
               <div>⏰ <b>Edge Heatmap &amp; Time Machine:</b> รู้ชั่วโมงวิ่งแรง + จำลองพอร์ต 10,000 รอบ</div>
-              <div>🧪 <b>ประเมิน 8 ระดับ &amp; พอร์ตเดโม่:</b> ลองลงทุนทอง 5 รูปแบบ (Spot/Futures/GLD/ทองไทย/กองทุน)</div>
+              <div>🧪 <b>ประเมิน 8 ระดับ &amp; พอร์ตเดโม่:</b> ลองเทรดหุ้นไทย 5 รูปแบบ (SET50 / SET100 / ปันผล / ออม DCA / กองทุน SET)</div>
               <div>🤖 <b>AI + บอทแจ้งเตือน 24 ชม.:</b> ส่งสัญญาณ, สรุปเช้า-ค่ำ &amp; TradingView Webhook เข้า LINE/TG</div>
             </div>
           </div>
@@ -3261,6 +3288,7 @@
         if (s.config.smart_alerts_enabled !== undefined) document.getElementById('cfg-smart-alerts').checked = s.config.smart_alerts_enabled !== false;
         if (s.config.news_alert_minutes) document.getElementById('cal-alert-mins').value = String(s.config.news_alert_minutes);
       }
+      renderPersonalWatchlist(s.custom_watchlist || []);
       if (Array.isArray(s.custom_watchlist) && s.custom_watchlist.length) {
         const sel = document.getElementById('global-symbol');
         if (sel) {
@@ -3517,8 +3545,8 @@
         svg += `<rect x="${PAD_L}" y="${yH}" width="${plotW}" height="${Math.max(1, yL - yH)}" fill="rgba(56,189,248,0.06)" />`;
         svg += `<line x1="${PAD_L}" y1="${yH}" x2="${W - PAD_R}" y2="${yH}" stroke="#38bdf8" stroke-dasharray="5,4" stroke-width="1.2" />`;
         svg += `<line x1="${PAD_L}" y1="${yL}" x2="${W - PAD_R}" y2="${yL}" stroke="#38bdf8" stroke-dasharray="5,4" stroke-width="1.2" />`;
-        svg += `<text x="${PAD_L + 4}" y="${yH - 4}" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono">Asia High ${asia.high}</text>`;
-        svg += `<text x="${PAD_L + 4}" y="${yL + 12}" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono">Asia Low ${asia.low}</text>`;
+        svg += `<text x="${PAD_L + 4}" y="${yH - 4}" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono">SET Morning High ${asia.high}</text>`;
+        svg += `<text x="${PAD_L + 4}" y="${yL + 12}" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono">SET Morning Low ${asia.low}</text>`;
       }
 
       // Candles
@@ -3615,8 +3643,10 @@
         const slTop = Math.min(ey, sy), slH = Math.max(4, Math.abs(ey - sy));
         svg += `<rect x="${bx}" y="${tpTop}" width="${bw}" height="${tpH}" fill="rgba(34,197,94,0.16)" stroke="rgba(34,197,94,0.65)" stroke-width="1" />`;
         svg += `<rect x="${bx}" y="${slTop}" width="${bw}" height="${slH}" fill="rgba(239,68,68,0.16)" stroke="rgba(239,68,68,0.65)" stroke-width="1" />`;
-        svg += `<text x="${bx + 6}" y="${tpTop + 13}" fill="#4ade80" font-size="11" font-family="JetBrains Mono">TP ${rrPlan.target}</text>`;
-        svg += `<text x="${bx + 6}" y="${slH < 18 ? slTop + slH + 12 : slTop + slH - 4}" fill="#f87171" font-size="11" font-family="JetBrains Mono">SL ${rrPlan.stop}</text>`;
+        if (!c.plan) {
+          svg += `<text x="${bx + 6}" y="${tpTop + 13}" fill="#4ade80" font-size="11" font-family="JetBrains Mono">TP ${rrPlan.target}</text>`;
+          svg += `<text x="${bx + 6}" y="${slH < 18 ? slTop + slH + 12 : slTop + slH - 4}" fill="#f87171" font-size="11" font-family="JetBrains Mono">SL ${rrPlan.stop}</text>`;
+        }
       }
       svg += `</svg>`;
       const cWrap = document.getElementById('candlestick-wrap');
@@ -5005,20 +5035,10 @@
     }
 
     let activeScannerGroup = 'all';
-    async function loadSetScanner(grp = null, btnEl = null) {
-      if (grp) activeScannerGroup = grp;
-      document.querySelectorAll('.scan-grp-btn').forEach(b => {
-        b.className = (b.dataset.grp === activeScannerGroup) ? 'btn primary scan-grp-btn' : 'btn scan-grp-btn';
-      });
-      const tb = document.getElementById('dash-scanner-tbody');
-      if (!tb) return;
-      tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">⏳ กำลังสแกนกลุ่ม ' + activeScannerGroup.toUpperCase() + '...</td></tr>';
-      const sc = await api(`/api/set/scanner?group=${encodeURIComponent(activeScannerGroup)}`);
-      if (!sc || !sc.ok) {
-        tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">ไม่สามารถสแกนหุ้นได้</td></tr>';
-        return;
-      }
-      tb.innerHTML = (sc.rows || []).map(r => `
+    let _lastScannerRows = [];
+
+    function renderScannerTables(rows) {
+      const html = (rows && rows.length) ? rows.map(r => `
         <tr style="cursor:pointer;" onclick="quickWatchSym('${r.symbol}', 'SET:${r.ticker}')">
           <td style="font-weight:700; color:var(--gold-light);">${r.ticker} <span style="font-size:11px; color:var(--muted);">(${r.symbol})</span></td>
           <td><span class="badge">${r.group || 'SET'}</span> <span style="font-size:12px; color:var(--muted);">${r.sector || ''}</span></td>
@@ -5029,7 +5049,69 @@
           <td class="mono">${r.vol_ratio}x</td>
           <td><span class="badge ${r.tone}">${r.trend}</span></td>
         </tr>
-      `).join('');
+      `).join('') : '<tr><td colspan="8" style="color:var(--muted);">ไม่พบหุ้นที่ตรงเงื่อนไข</td></tr>';
+      document.querySelectorAll('.dash-scanner-tbody, #dash-scanner-tbody').forEach(tb => { tb.innerHTML = html; });
+    }
+
+    function filterSetScanner() {
+      const q = (document.getElementById('screener-search')?.value || '').trim().toLowerCase();
+      const tr = document.getElementById('screener-trend')?.value || 'all';
+      const minVol = parseFloat(document.getElementById('screener-vol')?.value || '0') || 0;
+      const filtered = (_lastScannerRows || []).filter(r => {
+        if (q && !`${r.ticker} ${r.symbol} ${r.sector || ''} ${r.group || ''}`.toLowerCase().includes(q)) return false;
+        if (tr === 'bull' && r.tone !== 'ok') return false;
+        if (tr === 'bear' && r.tone !== 'err') return false;
+        if (minVol > 0 && Number(r.vol_ratio || 0) < minVol) return false;
+        return true;
+      });
+      renderScannerTables(filtered);
+    }
+
+    async function loadSetScanner(grp = null, btnEl = null) {
+      if (grp) activeScannerGroup = grp;
+      document.querySelectorAll('.scan-grp-btn').forEach(b => {
+        b.className = (b.dataset.grp === activeScannerGroup) ? 'btn primary scan-grp-btn' : 'btn scan-grp-btn';
+      });
+      document.querySelectorAll('.dash-scanner-tbody, #dash-scanner-tbody').forEach(tb => {
+        tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">⏳ กำลังสแกนกลุ่ม ' + activeScannerGroup.toUpperCase() + '...</td></tr>';
+      });
+      const sc = await api(`/api/set/scanner?group=${encodeURIComponent(activeScannerGroup)}`);
+      if (!sc || !sc.ok) {
+        document.querySelectorAll('.dash-scanner-tbody, #dash-scanner-tbody').forEach(tb => {
+          tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">ไม่สามารถสแกนหุ้นได้</td></tr>';
+        });
+        return;
+      }
+      _lastScannerRows = sc.rows || [];
+      filterSetScanner();
+    }
+
+    function renderPersonalWatchlist(wl) {
+      const box = document.getElementById('personal-watchlist-chips');
+      if (!box) return;
+      const list = Array.isArray(wl) ? wl : [];
+      if (!list.length) {
+        box.innerHTML = '<span style="font-size:12.5px; color:var(--muted);">ยังไม่มีหุ้นที่ปักหมุด — กด "📌 ปักหมุดหุ้นที่เลือก" เพื่อบันทึก</span>';
+        return;
+      }
+      box.innerHTML = list.map(s => {
+        const clean = s.replace('.BK', '').replace('^', '');
+        return `<span class="badge ok" style="display:inline-flex; align-items:center; gap:6px; padding:4px 9px; cursor:pointer;">
+          <span onclick="quickWatchSym('${s}', 'SET:${clean}')">${s}</span>
+          <span onclick="unpinStock('${s}')" title="นำออก" style="color:#fb7185; font-weight:700; cursor:pointer;">✕</span>
+        </span>`;
+      }).join('');
+    }
+
+    async function pinCurrentStock() {
+      const s = sym();
+      const res = await api('/api/watchlist/add', 'POST', { symbol: s });
+      if (res && res.ok) renderPersonalWatchlist(res.custom_watchlist);
+    }
+
+    async function unpinStock(s) {
+      const res = await api('/api/watchlist/remove', 'POST', { symbol: s });
+      if (res && res.ok) renderPersonalWatchlist(res.custom_watchlist);
     }
 
     const SUIT_LEVELS = [
@@ -5462,7 +5544,8 @@
       const cfg = {
         interval: iv,
         width: '100%',
-        isTransparent: true,
+        isTransparent: false,
+        backgroundColor: '#041014',
         height: 360,
         symbol: tvSym,
         showIntervalTabs: true,
@@ -6348,5 +6431,6 @@
     document.addEventListener('DOMContentLoaded', () => { updateEaEvaluator(); });
   </script>
 <a href="/game" id="sloth-game-link" style="position:fixed;right:14px;bottom:14px;z-index:900;padding:10px 16px;border-radius:999px;background:#f5cf73;color:#1b1406;font:700 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px #0008">🦥 ฝึกในเกม</a>
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }</script>
 </body>
 </html>

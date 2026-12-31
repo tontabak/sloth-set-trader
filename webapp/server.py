@@ -4995,15 +4995,25 @@ class Handler(BaseHTTPRequestHandler):
 
         if parsed.path == "/manifest.json":
             manifest = {
-                "name": "SLOTH SET Trader",
+                "name": "SLOTH SET Trader — ศูนย์ควบคุมเทรดหุ้นไทย",
                 "short_name": "SLOTH SET",
+                "description": "ระบบวิเคราะห์และวางแผนเทรดหุ้นไทย (SET) พร้อมพอร์ตเดโม่และ AI โค้ช",
                 "start_url": "/",
                 "display": "standalone",
-                "background_color": "#030b0e",
+                "background_color": "#02070c",
                 "theme_color": "#10b981",
-                "icons": [{"src": "/sloth-set-bg.svg", "sizes": "any", "type": "image/svg+xml"}],
+                "icons": [{"src": "/sloth-set-bg.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
             }
             self.send_json(manifest)
+            return
+
+        if parsed.path == "/sw.js":
+            sw_js = b"self.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch', () => {});\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(sw_js)))
+            self.end_headers()
+            self.wfile.write(sw_js)
             return
 
         if parsed.path == "/api/auth/me":
@@ -5448,6 +5458,16 @@ class Handler(BaseHTTPRequestHandler):
             if sym and sym not in wl:
                 wl.append(sym)
                 write_json(data_dir() / "watchlist.json", wl[-30:])
+            self.send_json({"ok": True, "custom_watchlist": wl})
+            return
+
+        if parsed.path == "/api/watchlist/remove":
+            sym = clean_symbol(body.get("symbol") or "")
+            wl = read_json_safe(data_dir() / "watchlist.json", [])
+            if not isinstance(wl, list):
+                wl = []
+            wl = [x for x in wl if x != sym]
+            write_json(data_dir() / "watchlist.json", wl)
             self.send_json({"ok": True, "custom_watchlist": wl})
             return
 
